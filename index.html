@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion CSR · Theme preview</title>
+<meta name="description" content="Preview the twelve built-in themes of Motion CSR, the CSR2 drag race optimizer, in light and dark mode.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='%23ff00ff'/%3E%3Cpath d='M8 22V10l5 7 5-7v12' fill='none' stroke='%23141415' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--ease:cubic-bezier(.2,.8,.2,1);--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/22px var(--font);-webkit-font-smoothing:antialiased;transition:background-color .2s var(--ease),color .2s var(--ease)}
+a{color:inherit}
+header{display:flex;align-items:center;gap:12px;padding:16px 24px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.logo{width:32px;height:32px;flex:none}
+h1{font-size:17px;line-height:22px;margin:0;font-weight:600}
+h1 span{color:var(--muted);font-weight:400}
+header .sp{flex:1}
+.gh{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);text-decoration:none;font-size:14px;white-space:nowrap}
+.gh:hover{background:var(--panel)}
+main{max-width:1240px;margin:0 auto;padding:24px}
+.controls{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 24px;margin-bottom:20px}
+.label{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--muted);margin:0 0 8px}
+.themes{flex:1 1 560px;min-width:0}
+.list{display:flex;flex-wrap:wrap;gap:8px}
+.list button,.seg button{font:inherit;font-size:14px;color:var(--text);cursor:pointer;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+  display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 10px;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.list button:hover,.seg button:hover{background:var(--panel2)}
+.list button i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.35)}
+.list button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.seg{display:inline-flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.seg button{border:0;height:30px;padding:0 14px;border-radius:9px;background:transparent}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.seg svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+figure{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow)}
+figure .frame{position:relative;aspect-ratio:1440/900;background:var(--panel2)}
+figure img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;transition:opacity .18s var(--ease)}
+figure img.loading{opacity:.35}
+figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+figcaption b{color:var(--text);font-weight:600}
+figcaption a{color:var(--muted)}
+.hint{margin:16px 0 0;font-size:13px;color:var(--muted)}
+kbd{font:12px/18px ui-monospace,SFMono-Regular,Consolas,monospace;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 32px;font-size:13px;color:var(--muted)}
+@media (max-width:640px){header{padding:12px 16px}main{padding:16px}.gh span{display:none}.hint{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="var(--accent)"/>
+    <path d="M8 22V10l5 7 5-7v12" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M21 13h4M20 16.5h5M21 20h3" stroke="var(--accent-ink)" stroke-width="2" stroke-linecap="round" opacity=".85"/></svg>
+  <h1>Motion CSR <span>· Theme preview</span></h1>
+  <div class="sp"></div>
+  <a class="gh" href="https://github.com/Nitro4CSR/MotionCSR"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Back to Motion CSR</span></a>
+</header>
+<main>
+  <div class="controls">
+    <div class="themes"><p class="label" id="themeLbl">Theme</p><div class="list" id="list" role="group" aria-labelledby="themeLbl"></div></div>
+    <div><p class="label" id="modeLbl">Mode</p>
+      <div class="seg" id="seg" role="group" aria-labelledby="modeLbl">
+        <button data-mode="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Light</button>
+        <button data-mode="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Dark</button>
+      </div></div>
+  </div>
+  <figure>
+    <div class="frame"><img id="shot" alt="" width="2160" height="1350"></div>
+    <figcaption><span><b id="capName"></b> · <span id="capMode"></span></span><a id="full" href="#">Open full size</a></figcaption>
+  </figure>
+  <p class="hint">Keys: <kbd>←</kbd> <kbd>→</kbd> change the theme, <kbd>L</kbd> / <kbd>D</kbd> switch to light or dark.</p>
+</main>
+<footer>Screenshots of Motion CSR's web interface. Motion CSR is an independent fan project, not affiliated with NaturalMotion, Zynga or CSR Racing 2.</footer>
+<script>
+const THEMES=[{"id":"nitro-pink","name":"Nitro Pink","light":{"bg":"#fafafa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f4f4f5","line":"rgba(23,23,23,0.09)","text":"#171717","muted":"#525252","accent":"#ff00ff","accent_ink":"#141415","accent_soft":"rgba(255,0,255,0.10)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141415","bg2":"#0f0f10","panel":"#19191b","panel2":"#232325","line":"rgba(237,237,237,0.08)","text":"#ededed","muted":"#a1a1a6","accent":"#ff00ff","accent_ink":"#141415","accent_soft":"rgba(255,0,255,0.12)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"ambitious-blue","name":"Ambitious Blue","light":{"bg":"#fafafa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f4f4f5","line":"rgba(23,23,23,0.09)","text":"#171717","muted":"#525252","accent":"#12273f","accent_ink":"#ffffff","accent_soft":"rgba(18,39,63,0.10)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141415","bg2":"#0f0f10","panel":"#19191b","panel2":"#232325","line":"rgba(237,237,237,0.08)","text":"#ededed","muted":"#a1a1a6","accent":"#2f67a6","accent_ink":"#ffffff","accent_soft":"rgba(47,103,166,0.12)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"bonk-red","name":"Bonk Red","light":{"bg":"#fafafa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f4f4f5","line":"rgba(23,23,23,0.09)","text":"#171717","muted":"#525252","accent":"#d0021f","accent_ink":"#ffffff","accent_soft":"rgba(208,2,31,0.10)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141415","bg2":"#0f0f10","panel":"#19191b","panel2":"#232325","line":"rgba(237,237,237,0.08)","text":"#ededed","muted":"#a1a1a6","accent":"#d0021f","accent_ink":"#ffffff","accent_soft":"rgba(208,2,31,0.12)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"race-gold","name":"Race Gold","light":{"bg":"#fafafa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f4f4f5","line":"rgba(23,23,23,0.09)","text":"#171717","muted":"#525252","accent":"#9e9500","accent_ink":"#141415","accent_soft":"rgba(158,149,0,0.10)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141415","bg2":"#0f0f10","panel":"#19191b","panel2":"#232325","line":"rgba(237,237,237,0.08)","text":"#ededed","muted":"#a1a1a6","accent":"#fff100","accent_ink":"#141415","accent_soft":"rgba(255,241,0,0.12)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"monochrome","name":"Monochrome","light":{"bg":"#f8f8fa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f1f1f4","line":"rgba(23,23,23,0.09)","text":"#141418","muted":"#55555f","accent":"#141418","accent_ink":"#f8f8fa","accent_soft":"rgba(20,20,24,0.08)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141418","bg2":"#0f0f12","panel":"#1a1a1f","panel2":"#24242a","line":"rgba(237,237,237,0.08)","text":"#f8f8fa","muted":"#a1a1aa","accent":"#f8f8fa","accent_ink":"#141418","accent_soft":"rgba(248,248,250,0.10)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"feeps-turquoise","name":"Feeps Turquoise","light":{"bg":"#fafafa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f4f4f5","line":"rgba(23,23,23,0.09)","text":"#171717","muted":"#525252","accent":"#2da48f","accent_ink":"#141415","accent_soft":"rgba(45,164,143,0.10)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141415","bg2":"#0f0f10","panel":"#19191b","panel2":"#232325","line":"rgba(237,237,237,0.08)","text":"#ededed","muted":"#a1a1a6","accent":"#d7f4ef","accent_ink":"#141415","accent_soft":"rgba(215,244,239,0.12)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"crow-black","name":"Crow Black","light":{"bg":"#fafafa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f4f4f5","line":"rgba(23,23,23,0.09)","text":"#171717","muted":"#525252","accent":"#535255","accent_ink":"#ffffff","accent_soft":"rgba(83,82,85,0.10)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141415","bg2":"#0f0f10","panel":"#19191b","panel2":"#232325","line":"rgba(237,237,237,0.08)","text":"#ededed","muted":"#a1a1a6","accent":"#67666a","accent_ink":"#ffffff","accent_soft":"rgba(103,102,106,0.12)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"caramel-orange","name":"Caramel Orange","light":{"bg":"#fafafa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f4f4f5","line":"rgba(23,23,23,0.09)","text":"#171717","muted":"#525252","accent":"#ff4e0b","accent_ink":"#141415","accent_soft":"rgba(255,78,11,0.10)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141415","bg2":"#0f0f10","panel":"#19191b","panel2":"#232325","line":"rgba(237,237,237,0.08)","text":"#ededed","muted":"#a1a1a6","accent":"#ff4e0b","accent_ink":"#141415","accent_soft":"rgba(255,78,11,0.12)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"hazard-green","name":"Hazard Green","light":{"bg":"#fafafa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f4f4f5","line":"rgba(23,23,23,0.09)","text":"#171717","muted":"#525252","accent":"#30a700","accent_ink":"#141415","accent_soft":"rgba(48,167,0,0.10)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141415","bg2":"#0f0f10","panel":"#19191b","panel2":"#232325","line":"rgba(237,237,237,0.08)","text":"#ededed","muted":"#a1a1a6","accent":"#46f400","accent_ink":"#141415","accent_soft":"rgba(70,244,0,0.12)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"slow-brown","name":"Slow Brown","light":{"bg":"#fafafa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f4f4f5","line":"rgba(23,23,23,0.09)","text":"#171717","muted":"#525252","accent":"#3f2d02","accent_ink":"#ffffff","accent_soft":"rgba(63,45,2,0.10)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141415","bg2":"#0f0f10","panel":"#19191b","panel2":"#232325","line":"rgba(237,237,237,0.08)","text":"#ededed","muted":"#a1a1a6","accent":"#845e04","accent_ink":"#ffffff","accent_soft":"rgba(132,94,4,0.12)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"chrome-violet","name":"Chrome Violet","light":{"bg":"#f8f8fa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f3f3f6","line":"rgba(21,20,40,0.09)","text":"#16151c","muted":"#55546a","accent":"#5f2cff","accent_ink":"#ffffff","accent_soft":"rgba(95,44,255,0.09)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#141418","bg2":"#0f0f13","panel":"#1a1a1f","panel2":"#24242b","line":"rgba(236,236,245,0.08)","text":"#ececf1","muted":"#a3a3ad","accent":"#7a52ff","accent_ink":"#ffffff","accent_soft":"rgba(122,82,255,0.16)","shadow":"0 8px 24px rgba(0,0,0,.45)"}},{"id":"toxic-violet","name":"Toxic Violet","light":{"bg":"#f8f7fa","bg2":"#ffffff","panel":"#ffffff","panel2":"#f2f1f5","line":"rgba(26,20,36,0.09)","text":"#1a1424","muted":"#5c5468","accent":"#3d007a","accent_ink":"#ffffff","accent_soft":"rgba(61,0,122,0.08)","shadow":"0 8px 24px rgba(0,0,0,.08)"},"dark":{"bg":"#151318","bg2":"#100e13","panel":"#1b1920","panel2":"#26232c","line":"rgba(237,233,245,0.08)","text":"#ece9f1","muted":"#a7a1b3","accent":"#8b3dfc","accent_ink":"#ffffff","accent_soft":"rgba(139,61,252,0.16)","shadow":"0 8px 24px rgba(0,0,0,.45)"}}];
+const $=s=>document.querySelector(s);
+const st={i:0,mode:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"};
+const src=(t,m)=>`screenshots/${t.id}-${m}.webp`;
+const list=$("#list");
+THEMES.forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");
+  const dot=document.createElement("i");dot.style.background=t[st.mode].accent;b.append(dot,t.name);
+  b.onclick=()=>show(i,st.mode);b.onmouseenter=()=>{new Image().src=src(t,st.mode)};list.append(b)});
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>show(st.i,b.dataset.mode));
+function show(i,mode,push=true){
+  st.i=(i+THEMES.length)%THEMES.length;st.mode=mode;const t=THEMES[st.i],p=t[mode],r=document.documentElement.style;
+  for(const k in p)r.setProperty("--"+k.replace("_","-"),p[k]);
+  document.documentElement.style.colorScheme=mode;
+  [...list.children].forEach((b,j)=>{b.setAttribute("aria-pressed",String(j===st.i));b.firstChild.style.background=THEMES[j][mode].accent});
+  document.querySelectorAll("#seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+  const img=$("#shot"),s=src(t,mode);img.classList.add("loading");img.onload=()=>img.classList.remove("loading");img.src=s;
+  img.alt=`Motion CSR with the ${t.name} theme, ${mode} mode: the optimizer result for a Koenigsegg CC850 quarter mile`;
+  $("#capName").textContent=t.name;$("#capMode").textContent=mode==="dark"?"Dark":"Light";$("#full").href=s;
+  document.title=`Motion CSR · ${t.name} (${mode})`;
+  if(push)history.replaceState(null,"",`#${t.id}-${mode}`);
+  new Image().src=src(t,mode==="dark"?"light":"dark");new Image().src=src(THEMES[(st.i+1)%THEMES.length],mode);
+}
+function fromHash(){const h=location.hash.slice(1),m=h.match(/^(.*)-(light|dark)$/);if(!m)return false;
+  const i=THEMES.findIndex(t=>t.id===m[1]);if(i<0)return false;show(i,m[2],false);return true}
+addEventListener("hashchange",fromHash);
+addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==="ArrowRight")show(st.i+1,st.mode);else if(e.key==="ArrowLeft")show(st.i-1,st.mode);
+  else if(e.key==="l"||e.key==="L")show(st.i,"light");else if(e.key==="d"||e.key==="D")show(st.i,"dark")});
+if(!fromHash())show(0,st.mode,false);
+</script>
+</body>
+</html>
