@@ -198,10 +198,10 @@ a.btn{text-decoration:none;color:inherit}
   --gx:0px;--gy:-224px;transition:filter .12s var(--ease)}
 .slot[data-g="2"]{--gx:-28px;--fy:-64px}.slot[data-g="3"]{--gx:-56px;--fy:-128px}
 .slot.forb{--gy:-256px}
-.slot::after{content:"";position:absolute;inset:0;z-index:1;background:url(fusion/slots.png) var(--gx) var(--gy)/84px 288px no-repeat}
+.slot::after{content:"";position:absolute;inset:0;z-index:1;background:url(https://raw.githubusercontent.com/Nitro4CSR/MotionCSR/main/engine/csr2-core/web/fusion/slots.png) var(--gx) var(--gy)/84px 288px no-repeat}
 /* the game's idle particle loop (32 frames at 30 fps) behind every slot that is not locked */
 .slot:not(.forb)::before{content:"";position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;z-index:0;pointer-events:none;
-  background:url(fusion/glow.png) 0 var(--fy,0px)/2048px 192px no-repeat;animation:fusionfx 1.0667s steps(32) infinite}
+  background:url(https://raw.githubusercontent.com/Nitro4CSR/MotionCSR/main/engine/csr2-core/web/fusion/glow.png) 0 var(--fy,0px)/2048px 192px no-repeat;animation:fusionfx 1.0667s steps(32) infinite}
 @keyframes fusionfx{from{background-position-x:0}to{background-position-x:-2048px}}
 @media (prefers-reduced-motion:reduce){.slot::before{animation:none}}
 .slot:hover:not(:disabled){filter:brightness(1.18)}
@@ -1091,7 +1091,7 @@ const RStars=(()=>{
   const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),rnd=(a,b)=>a+Math.random()*(b-a);
   const FILES={gold:"gold",purple:"purple",empty:"empty",glint:"glint",motion:"outline-motion"};
   const images={};let ready=false;
-  Promise.all(Object.entries(FILES).map(([k,f])=>new Promise(res=>{const i=new Image();i.onload=()=>{images[k]=i;res()};i.onerror=()=>res();i.src=`stars/${f}.png`}))).then(()=>{
+  Promise.all(Object.entries(FILES).map(([k,f])=>new Promise(res=>{const i=new Image();i.onload=()=>{images[k]=i;res()};i.onerror=()=>res();i.crossOrigin="anonymous";i.src=`https://raw.githubusercontent.com/Nitro4CSR/MotionCSR/main/engine/csr2-core/web/stars/${f}.png`}))).then(()=>{
     ready=!!(images.gold&&images.purple&&images.motion);if(ready)wake()});
   const live=new Set();let raf=0,lastFrame=0,ink="",emptyImage=null;
   // the unfilled star: the prototype's white on dark themes, the text colour on light ones
