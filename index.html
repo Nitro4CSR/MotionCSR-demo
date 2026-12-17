@@ -348,8 +348,8 @@ main>*,.panel,.sec{min-width:0}
   <div class="hgroup">
     <div class="brand">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="var(--accent)"/>
-        <path d="M8 22V10l5 7 5-7v12" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M21 13h4M20 16.5h5M21 20h3" stroke="var(--accent-ink)" stroke-width="2" stroke-linecap="round" opacity=".85"/></svg>
+        <path d="M14 22V10l5 7 5-7v12" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M7 13h4M7 16.5h5M8 20h3" stroke="var(--accent-ink)" stroke-width="2" stroke-linecap="round" opacity=".85"/></svg>
       <h1>Motion CSR</h1>
     </div>
     <details class="menu" id="connMenu">
@@ -794,7 +794,7 @@ function applyTheme(){
 /* the tab icon: the header logo in the applied theme's colours */
 function themeFavicon(){const cs=getComputedStyle(document.documentElement);
   const tile=cs.getPropertyValue("--accent").trim(),ink=cs.getPropertyValue("--accent-ink").trim();if(!tile)return;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="${tile}"/><path d="M8 22V10l5 7 5-7v12" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 13h4M20 16.5h5M21 20h3" stroke="${ink}" stroke-width="2" stroke-linecap="round" opacity=".85"/></svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="${tile}"/><path d="M14 22V10l5 7 5-7v12" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 13h4M7 16.5h5M8 20h3" stroke="${ink}" stroke-width="2" stroke-linecap="round" opacity=".85"/></svg>`;
   $("#favicon").href="data:image/svg+xml,"+encodeURIComponent(svg);
   // the Android app (android/app): its launcher icon follows the theme (window.MotionCSRApp)
   if(window.MotionCSRApp)try{window.MotionCSRApp.setTheme(tile,ink)}catch(e){}}

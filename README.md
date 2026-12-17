@@ -2,7 +2,7 @@
 
 A visual demo of the [Motion CSR](https://github.com/Nitro4CSR/MotionCSR) web interface, the CSR2 drag race optimizer.
 
-**Open it:** https://nitro4csr.github.io/MotionCSR-theme-preview/
+**Open it:** https://nitro4csr.github.io/MotionCSR-demo/
 
 It is the app's real interface with eight sample cars (one per tier, a super-rare car with E.C. levels and an EV). Pick a car, press **Optimize**, try **Tweakers Paradise**, and switch between the twelve themes and light/dark mode at the top right.
 
