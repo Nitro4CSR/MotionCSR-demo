@@ -337,10 +337,6 @@ main>*,.panel,.sec{min-width:0}
 @media(max-width:850px){.tp-layout{grid-template-columns:minmax(0,1fr);padding:0 16px 16px}.tp-result{position:static;max-height:none;overflow:visible}}
 /* game metadata missing for a car (2026-12-16) */
 .incomplete,.note.incomplete,.carlist .t .incomplete,.badge.incomplete{color:var(--bad)}
-/* no CSR2 Player ID yet (2026-12-18): a strip under the top bar until one is saved */
-.pidnote{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;padding:8px 24px;font-size:13px;line-height:18px;background:var(--accent-soft,var(--panel2));border-bottom:1px solid var(--line)}
-.pidnote[hidden]{display:none}
-@media (max-width:640px){.pidnote{padding:8px 16px;justify-content:space-between}}
 .demonote{padding:8px 24px;font-size:13px;line-height:18px;text-align:center;color:var(--text);background:var(--accent-soft,var(--panel2));border-bottom:1px solid var(--line)}
 .demonote a{color:inherit;text-decoration:underline;text-underline-offset:2px;margin-left:4px;white-space:nowrap}
 @media (max-width:640px){.demonote{padding:8px 16px;text-align:left}}
@@ -397,17 +393,12 @@ main>*,.panel,.sec{min-width:0}
         <div><label for="dataSel">Game data <span id="srv" class="muted"></span></label>
           <div class="mrow"><select id="dataSel" title="Game data in use (metadata and cars): the current game version with the previous one filling in what it lacks (default), the current version only, or the previous (fallback) version only"><option value="both">Current + fallback</option><option value="current">Current</option><option value="fallback">Fallback</option></select>
           <button class="btn small refreshbtn" id="refreshBtn" title="Download the latest game data (cars, metadata, names)">Game data</button></div></div>
-        <div id="playerCtl" style="display:none"><label for="playerId">Player ID (ZID)</label>
-          <div class="mrow"><input type="text" id="playerId" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="40" placeholder="from CSR2's settings" title="Your CSR2 Player ID (ZID), shown in the game's settings. The game metadata service needs it for game data updates; it stays on this device.">
-          <button class="btn small" id="playerSave">Save</button></div>
-          <div class="note" id="playerNote" style="margin:4px 0 0">Needed for game data updates. It stays on this device.</div></div>
       </div>
     </details>
     <span class="themectl" title="Theme"><select id="presetSel" title="Theme" aria-label="Theme"></select><button class="btn small" id="themeBtn" title="Light / dark / auto"></button></span>
     <a class="btn small" id="apiBtn" href="https://github.com/Nitro4CSR/MotionCSR" target="_blank" rel="noopener" title="Motion CSR on GitHub (opens in a new tab)">GitHub</a>
   </div>
 </header>
-<div class="pidnote" id="pidNote" role="note" hidden><span id="pidText"></span><button class="btn small" id="pidOpen">Enter Player ID</button></div>
 <div class="demonote" role="note"><b>Visual demo.</b> This page does not run the optimizer and does not simulate anything in real time. It replays recorded sample runs of 8 cars with random variations, so every result is made up. <a href="https://github.com/Nitro4CSR/MotionCSR" target="_blank" rel="noopener">Motion CSR on GitHub</a></div>
 <div class="banner" id="banner"></div>
 <main>
@@ -851,7 +842,6 @@ async function pollStatus(){
   NET.histEpoch=st.history_epoch;
   if(st.data_mode&&document.activeElement!==$("#dataSel"))$("#dataSel").value=st.data_mode;
   $("#hostCtl").style.display=st.local_client?"":"none";
-  playerStatus(st);
   segSet("#scopeSeg",st.scope);
   setTimeout(pollStatus,2000);
 }
@@ -1197,49 +1187,11 @@ document.querySelectorAll("details.menu").forEach(m=>m.addEventListener("toggle"
 $("#refreshBtn").onclick=async()=>{
   setRefreshing(true);banner("Checking for new game data… (queued optimizations wait until it is done)");
   try{await api("/api/assets/refresh",{});}catch(e){banner(e.message);setRefreshing(false);return}
-  pollRefresh();
-};
-/* follows a running game-data update in the banner until it is done */
-function pollRefresh(){
   const poll=async()=>{let a;try{a=await api("/api/assets")}catch(e){setTimeout(poll,1500);return}
     if(a.running){banner("Game data: "+(a.progress[a.progress.length-1]||"working…"));setTimeout(poll,800);return}
     setRefreshing(false);const L=a.last||{};banner((L.summary||"Game data checked")+(L.errors&&L.errors.length?" — "+L.errors.length+" warning(s): "+L.errors[0]:""));
     setTimeout(()=>banner(""),9000);reloadCars()};
   poll();
-}
-
-/* ---------------- CSR2 Player ID (ZID) ---------------- */
-// The game metadata service needs the user's Player ID (2026-12-18).  It is set on the host only
-// (POST /api/player-id); other devices just see whether one is set and never the ID itself.
-const PLAYER={dirty:false};
-function playerStatus(st){
-  const local=!!st.local_client,need=st.player_id_set===false;
-  $("#playerCtl").style.display=local?"":"none";
-  if(local&&!PLAYER.dirty&&document.activeElement!==$("#playerId"))$("#playerId").value=st.player_id||"";
-  $("#pidNote").hidden=!need;
-  if(need){
-    $("#pidText").textContent=local?"Game data updates need your CSR2 Player ID (ZID), shown in the game's settings."
-      :"The host computer has no CSR2 Player ID set yet, so game data cannot update.";
-    $("#pidOpen").hidden=!local;
-  }
-}
-$("#playerId").addEventListener("input",()=>{PLAYER.dirty=true});
-$("#playerId").addEventListener("keydown",e=>{if(e.key==="Enter")$("#playerSave").click()});
-$("#playerSave").onclick=async()=>{
-  const note=$("#playerNote");
-  try{
-    const r=await api("/api/player-id",{player_id:$("#playerId").value});
-    PLAYER.dirty=false;$("#playerId").value=r.player_id;
-    note.textContent=!r.player_id_set?"Removed: game data updates skip the metadata until you enter it again."
-      :r.changed?"Saved. Updating the game data…":"Saved. It stays on this device.";
-    if(NET.status)playerStatus({...NET.status,player_id_set:r.player_id_set,player_id:r.player_id});
-    if(r.refreshing){setRefreshing(true);pollRefresh()}
-  }catch(e){note.textContent=e.message}
-};
-$("#pidOpen").onclick=e=>{
-  e.stopPropagation();
-  if(document.querySelector("header").classList.contains("folded"))setFolded(false);
-  $("#simMenu").open=true;setTimeout(()=>$("#playerId").focus(),50);
 };
 
 /* ---------------- car picker ---------------- */
