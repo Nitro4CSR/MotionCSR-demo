@@ -764,12 +764,8 @@ function uiSave(k,v){if(!UI_SAVED)return;UI_SAVED[k]=v;UI_PENDING[k]=v;clearTime
     fetch("/api/ui-settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({set})}).catch(()=>{})},300)}
 const store={get(k,d){if(UI_SAVED&&k in UI_SAVED)return UI_SAVED[k];try{const v=localStorage.getItem("csr2."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem("csr2."+k,JSON.stringify(v))}catch(e){}uiSave(k,v)}};
-if(UI_SAVED&&!Object.keys(UI_SAVED).length)try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
-  if(k&&k.startsWith("csr2."))try{uiSave(k.slice(5),JSON.parse(localStorage.getItem(k)))}catch(e){}}}catch(e){}
 /* stages count upgrades, as in requests and results: 0 = Stock, 1 = S1 … 6 = S6 */
 const stageName=s=>s<=0?"Stock":"S"+s;
-/* 2026-11-05: stages were -1 = Stock … 5 = S6 before; a form saved then would mean other stages */
-if(store.get("stage_numbers",0)!==1){try{localStorage.removeItem("csr2.form")}catch(e){}store.set("stage_numbers",1)}
 const fmt=(v,d)=>v===null||v===undefined||Number.isNaN(v)?"—":Number(v).toFixed(d);
 /* a float as the game prints it with {0:0.000}: float32, cut to 7 significant digits, then rounded half away from zero */
 const game3=v=>{if(v===null||v===undefined||!Number.isFinite(Number(v)))return "—";const p=Number(Math.fround(Number(v)).toPrecision(7));return (Math.sign(p)*Math.round(Math.abs(p)*1000+1e-7)/1000).toFixed(3)};
