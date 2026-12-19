@@ -742,7 +742,8 @@ let CATLABEL=CATLABEL_ICE;
 function setEv(ev){CATLABEL=ev?CATLABEL_EV:CATLABEL_ICE}
 const nosWord=()=>CATLABEL.NITROUS;
 const GOALLABEL={quarter_mile:"1/4 mile time",half_mile:"1/2 mile time",zero_to_60:"0–60 mph",zero_to_100:"0–100 mph",quarter_speed_trap:"1/4 mile trap speed",half_speed_trap:"1/2 mile trap speed"};
-const AXES=[{k:"final_drive",n:"Final drive",min:2,max:5,step:0.01,dec:2,scale:1},{k:"nitrous",n:"Nitrous",min:0,max:1,step:0.01,dec:2,scale:100},{k:"tyre_pressure",n:"Tyre pressure",min:0,max:1,step:0.01,dec:2,scale:100}];
+/* display order: Nitrous, Final drive, Tyre pressure */
+const AXES=[{k:"nitrous",n:"Nitrous",min:0,max:1,step:0.01,dec:2,scale:100},{k:"final_drive",n:"Final drive",min:2,max:5,step:0.01,dec:2,scale:1},{k:"tyre_pressure",n:"Tyre pressure",min:0,max:1,step:0.01,dec:2,scale:100}];
 const $=s=>document.querySelector(s);
 const el=(t,a={},...kids)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v!==null&&v!==undefined&&v!==false)e.setAttribute(k,v===true?"":v)}for(const c of kids.flat()){if(c===null||c===undefined||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
 /* line icons (lucide paths), one size and stroke, coloured by their text */
@@ -908,7 +909,7 @@ function tpEditor(){
   }
  }
  const tuneCard=card("Tune"),tb=tuneCard.querySelector(".sec")||tuneCard;
- ["Final drive","Nitrous / overboost","Tyre pressure"].forEach((label,i)=>{
+ [[1,"Nitrous / overboost"],[0,"Final drive"],[2,"Tyre pressure"]].forEach(([i,label])=>{
   const axis=TP.result.axes[i],scale=i===0?1:100;
   const input=el("input",{type:"range",min:0,max:axis.length-1,step:1,value:Math.max(0,axis.indexOf(q.tune[i])),disabled:axis.length===1,"aria-label":label});
   const value=el("span",{},(q.tune[i]*scale).toFixed(i===0?2:0));
@@ -1620,10 +1621,10 @@ async function renderResult(r,d){
   const t=rep.tune;
   if(t){
     const tg=el("div",{class:"tunegrid"},
-      el("div",{class:"tc"},el("div",{class:"n"},"Final drive"),el("div",{class:"v"},t.final_drive.toFixed(2)),el("div",{class:"d",title:"Save-game value of the final drive setting"},t.final_drive_tunable?"final drive setting":"locked (stock ratio)")),
       el("div",{class:"tc"},el("div",{class:"n"},CATLABEL.NITROUS+" · power / duration"),
         el("div",{class:"v"},`${Math.round(t.nitrous_hp)} hp / ${t.nitrous_seconds.toFixed(2)} s`),
         el("div",{class:"d",title:"Save-game value of the slider"},"value "+(t.nitrous_value!=null?t.nitrous_value:t.nitrous_slider/100).toFixed(2)+(t.nitrous_tunable?"":" · locked"))),
+      el("div",{class:"tc"},el("div",{class:"n"},"Final drive"),el("div",{class:"v"},t.final_drive.toFixed(2)),el("div",{class:"d",title:"Save-game value of the final drive setting"},t.final_drive_tunable?"final drive setting":"locked (stock ratio)")),
       el("div",{class:"tc"},el("div",{class:"n"},"Tyre pressure · acceleration / grip"),
         el("div",{class:"v"},`${t.tyre_acceleration!=null?t.tyre_acceleration:t.tyre_pressure_slider}/${t.tyre_grip!=null?t.tyre_grip:100-t.tyre_pressure_slider}`),
         el("div",{class:"d",title:"Save-game value of the slider"},"value "+(t.tyre_pressure_value!=null?t.tyre_pressure_value:t.tyre_pressure_slider/100).toFixed(2)+(t.tyre_pressure_tunable?"":" · locked"))));
