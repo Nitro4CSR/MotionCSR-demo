@@ -86,6 +86,12 @@ header .sp{flex:1}
 .scopechip:hover,.menu[open]>.scopechip{background:var(--panel2);color:var(--text)}
 .scopechip i{width:8px;height:8px;border-radius:50%;background:var(--good)}
 .scopechip.off i{background:var(--bad)}
+/* Update (right of the logo, 2026-12-20): only while a newer version of the chosen channel exists; downloads it */
+#updBtn{color:var(--accent);border-color:var(--accent);text-decoration:none}
+#updBtn[hidden]{display:none}
+/* with it the three header groups need more room: the wrapping layout of narrower windows sets in earlier; phones show its icon only */
+@media (max-width:1460px) and (min-width:641px){header.has-upd{display:flex;flex-wrap:wrap}header.has-upd .hgroup.end{margin-left:auto;flex-wrap:wrap}}
+@media (max-width:640px){#updBtn .lbl{display:none}header.has-upd .brand{margin-right:0}header.has-upd #updBtn{margin-right:auto}}
 .scopechip a{color:inherit}
 header select{height:32px;padding:0 28px 0 10px;font-size:13px}
 .carhead{justify-content:space-between;align-items:center!important}
@@ -106,7 +112,7 @@ a.lnk{color:var(--muted);text-decoration:none;display:inline-flex;align-items:ce
 .menupop .refreshbtn{flex:none}
 .menupop label .muted{font-family:var(--mono)}
 .menu[open]>summary.btn{background:var(--on)}
-/* Donate (next to the connection): three links that open the donation pages in a new tab or, in the Android app, the browser */
+/* Donate (next to the connection): four links that open the donation pages in a new tab or, in the Android app, the browser */
 #donateMenu>summary{display:inline-flex;align-items:center;gap:6px}
 #donateMenu>summary .ico{color:var(--accent)}
 .donatepop .mgrid{gap:8px}
@@ -301,10 +307,20 @@ tr.green td:first-child::before{content:"";display:inline-block;width:8px;height
 .tc-cond label,.tc-mods label{white-space:nowrap}
 input.tc-num{width:64px;flex:none}
 .inline input[type=checkbox]{width:16px}
+.stagechk{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.stagechk label{margin:0;font-size:13px;color:var(--text);gap:6px;white-space:nowrap}
+.stagechk label.off{opacity:.5}
 /* phones (kept last so it overrides the rules above): nothing may widen the page; upgrade rows put
    their fusion slots on a line of their own */
 main>*,.panel,.sec{min-width:0}
 .carlist .stars,.carlist .t{flex:none}
+/* two columns with a narrow setup column (981-1280px wide windows: the column is 400-530px), where
+   a stage group of five or six slots does not fit beside the stage selects: the slots go on a line
+   of their own, as on phones (2026-12-22) */
+@media (max-width:1280px) and (min-width:981px){
+  .cat{grid-template-columns:minmax(0,1fr) 80px 80px}
+  .cat>:nth-child(4){grid-column:1/-1}
+}
 @media (max-width:640px){
   th,td{padding:6px 4px;font-size:12px;white-space:normal}
   .cat{grid-template-columns:minmax(0,1fr) 76px 76px}
@@ -352,6 +368,7 @@ main>*,.panel,.sec{min-width:0}
         <path d="M7 13h4M7 16.5h5M8 20h3" stroke="var(--accent-ink)" stroke-width="2" stroke-linecap="round" opacity=".85"/></svg>
       <h1>Motion CSR</h1>
     </div>
+    <a class="btn small" id="updBtn" hidden aria-label="Update" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg><span class="lbl">Update</span></a>
     <details class="menu" id="connMenu">
       <summary class="scopechip off" id="scopeChip" title="Connection settings"><i></i><span id="scopeTxt">connecting…</span></summary>
       <div class="menupop left">
@@ -359,7 +376,11 @@ main>*,.panel,.sec{min-width:0}
         <div id="hostCtl" style="display:none" class="mgrid">
           <div><label>Access</label><span class="seg" id="scopeSeg" title="Who can open Motion CSR"><button data-v="local">Local</button><button data-v="network">Network</button></span></div>
           <div><label>Server</label><button class="btn small" id="stopBtn" title="Stop the web server">Stop server</button></div>
+          <div><label>Online cache</label><span class="seg" id="onlineSeg" title="Share build searches and their results anonymously"><button data-v="on">On</button><button data-v="off">Off</button></span></div>
+          <div><label>Updates</label><span class="seg" id="chanSeg" title="Which releases Motion CSR tells you about"><button data-v="stable">Stable</button><button data-v="nightly">Nightly</button></span></div>
         </div>
+        <div class="note" id="onlineNote" style="margin:0;display:none"></div>
+        <div class="note" id="updNote" style="margin:0;display:none"></div>
         <div class="note" id="connNote" style="margin:0"></div>
       </div>
     </details>
@@ -371,6 +392,7 @@ main>*,.panel,.sec{min-width:0}
         <div class="mgrid">
           <a class="btn small" href="https://github.com/sponsors/Nitro4CSR" target="_blank" rel="noopener" title="github.com/sponsors/Nitro4CSR">GitHub Sponsors<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
           <a class="btn small" href="https://buymeacoffee.com/nitro4csr" target="_blank" rel="noopener" title="buymeacoffee.com/nitro4csr">Buy Me a Coffee<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+          <a class="btn small" href="https://ko-fi.com/nitro4csr" target="_blank" rel="noopener" title="ko-fi.com/nitro4csr">Ko-fi<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
           <a class="btn small" href="https://www.paypal.com/donate/?hosted_button_id=DBV6888FKQQJ8" target="_blank" rel="noopener" title="PayPal">PayPal<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
         </div>
       </div>
@@ -390,8 +412,8 @@ main>*,.panel,.sec{min-width:0}
         <div class="mtitle">Simulation settings</div>
         <div><label for="fpsSel">Frame rate</label><select id="fpsSel" title="Race frame rate. Default: the game renders race scenes at 30 FPS and reads the buttons once per rendered frame, so every input lands on every other physics frame (the optimizer tries both alignments of green and keeps the better one). FPS: 60 is the legacy model with an input on every frame."><option value="30">FPS: Default (30)</option><option value="60">FPS: 60 (legacy)</option></select></div>
         <div><label for="threads">Simulation threads</label><input type="number" id="threads" min="1" placeholder="all" title="Worker threads for the next run (blank = all)"></div>
-        <div><label for="dataSel">Game data <span id="srv" class="muted"></span></label>
-          <div class="mrow"><select id="dataSel" title="Game data in use (metadata and cars): the current game version with the previous one filling in what it lacks (default), the current version only, or the previous (fallback) version only"><option value="both">Current + fallback</option><option value="current">Current</option><option value="fallback">Fallback</option></select>
+        <div><label>Game data <span id="srv" class="muted"></span></label>
+          <div class="mrow"><span id="dataStages" class="stagechk" role="group" aria-label="Game data in use" title="Game data in use (metadata and cars). A car's data comes from the newest ticked version that has it; older ones fill in what it lacks. Default: Current + Fallback."><label class="inline" data-stage="upcoming" title="A game version in preparation, not on Google Play yet"><input type="checkbox" value="upcoming"> Upcoming <span class="muted"></span></label><label class="inline" data-stage="current" title="The game version on Google Play (with its active OTA update)"><input type="checkbox" value="current"> Current <span class="muted"></span></label><label class="inline" data-stage="fallback" title="The version before the current one"><input type="checkbox" value="fallback"> Fallback <span class="muted"></span></label></span>
           <button class="btn small refreshbtn" id="refreshBtn" title="Download the latest game data (cars, metadata, names)">Game data</button></div></div>
       </div>
     </details>
@@ -502,7 +524,7 @@ main>*,.panel,.sec{min-width:0}
 
 <!-- ============================== results ============================== -->
 <div id="out">
-  <div class="panel"><div class="empty">Choose a car and constraints, then press <b>Optimize</b>.<br><span class="small">Results show the final time, the build, the tune as set in game, the launch and the full shift / nitrous pattern.</span></div></div>
+  <div class="panel"><div class="empty">Choose a car and constraints, then press <b>Optimize</b>.<br><span class="small">Results show the final time, the build, the tune as set in game, the launch and the shift pattern.</span></div></div>
 </div>
 </main>
 <section id="tpPage" hidden>
@@ -671,7 +693,15 @@ main>*,.panel,.sec{min-width:0}
     if (path === "/api/cars") return [200, d.cars];
     if (path === "/api/assets") return [200, { running: false, progress: [], last: { summary: "Demo: game data updates are off", errors: [] } }];
     if (path === "/api/assets/refresh") return [200, { ok: true }];
-    if (path === "/api/data_mode") return [200, { ok: true, mode: body && body.mode }];
+    if (path === "/api/data_mode") {
+      // the game-data stages in use (2026-12-21: any non-empty set of upcoming, current, fallback)
+      const order = ["upcoming", "current", "fallback"];
+      const asked = body && Array.isArray(body.stages) ? body.stages : String((body && body.mode) || "").split(/[+,]/);
+      const stages = order.filter(x => asked.includes(x) || (x !== "upcoming" && asked.includes("both")));
+      if (!stages.length) return [400, { error: "stages must be a non-empty list of \"upcoming\", \"current\" and \"fallback\"" }];
+      d.status.data_stages = stages; d.status.data_mode = stages.join("+");
+      return [200, { data_mode: d.status.data_mode, data_stages: stages }];
+    }
     if (path === "/api/server") return [400, { error: "The demo has no server to change." }];
     if (path === "/api/car-info") {
       const infos = d.info[body.car]; if (!infos) return [400, { error: "Not in the demo: " + body.car }];
@@ -837,12 +867,28 @@ async function pollStatus(){
   NET.dataEpoch=st.data_epoch;setRefreshing(st.refreshing);
   if(NET.histEpoch!==undefined&&st.history_epoch!==NET.histEpoch)refreshHist();
   NET.histEpoch=st.history_epoch;
-  if(st.data_mode&&document.activeElement!==$("#dataSel"))$("#dataSel").value=st.data_mode;
+  if(!DATA_BUSY)showStages(st);
   $("#hostCtl").style.display=st.local_client?"":"none";
   segSet("#scopeSeg",st.scope);
+  const o=st.online;$("#onlineNote").style.display=o?"":"none";
+  if(o){segSet("#onlineSeg",o.enabled?"on":"off");$("#onlineNote").textContent="Online cache: "+o.note+" Anonymous: no Player ID, account or anything about you is sent."}
+  const u=st.update;$("#updNote").style.display=u?"":"none";
+  // Update (2026-12-20): installs a downloaded update (the Android app: its installer), else the
+  // download of one that could not be downloaded by itself; a restarted server's new page is loaded
+  const ub=$("#updBtn"),act=!!(u&&(u.ready||u.download));ub.hidden=!act;document.querySelector("header").classList.toggle("has-upd",act);
+  if(u?.ready){ub.removeAttribute("href");ub.title=u.text;ub.onclick=installUpdate}
+  else if(u?.download){ub.href=u.download;ub.title=u.text+" Click to download it.";ub.onclick=null}
+  if(u){if(NET.version&&NET.version!==u.current){location.reload();return}NET.version=u.current}
+  if(u){segSet("#chanSeg",u.channel);$("#updNote").textContent=u.text;
+}
   setTimeout(pollStatus,2000);
 }
 async function serverCtl(body){try{await api("/api/server",body)}catch(e){banner(e.message);setTimeout(()=>banner(""),4000)}}
+function installUpdate(e){e?.preventDefault();
+  if(window.MotionCSRApp?.installUpdate){window.MotionCSRApp.installUpdate();return}
+  serverCtl({install:true});const ub=$("#updBtn");ub.title="Installing… Motion CSR restarts and this page reloads."}
+document.querySelectorAll("#onlineSeg button").forEach(b=>b.onclick=()=>{const on=b.dataset.v==="on";if(NET.status?.online&&on!==NET.status.online.enabled){segSet("#onlineSeg",b.dataset.v);serverCtl({online:on})}});
+document.querySelectorAll("#chanSeg button").forEach(b=>b.onclick=()=>{if(NET.status?.update&&b.dataset.v!==NET.status.update.channel){segSet("#chanSeg",b.dataset.v);serverCtl({channel:b.dataset.v})}});
 document.querySelectorAll("#scopeSeg button").forEach(b=>b.onclick=()=>{if(NET.status&&b.dataset.v!==NET.status.scope){banner(b.dataset.v==="network"?"Opening Motion CSR to your network…":"Switching to local access…");serverCtl({scope:b.dataset.v})}});
 $("#stopBtn").onclick=()=>{if(confirmStop())serverCtl({stop:true})};
 function confirmStop(){const b=$("#stopBtn");if(b.dataset.armed){delete b.dataset.armed;b.textContent="Stop server";return true}b.dataset.armed="1";b.textContent="Click again to stop";setTimeout(()=>{delete b.dataset.armed;b.textContent="Stop server"},3000);return false}
@@ -1026,7 +1072,7 @@ async function tpRun(){
   root.replaceChildren(el("div",{class:"sec"},el("h2",{},"Your simulated run"),
    el("div",{class:"big"},r.finished?el("span",{class:"v"},game3(r.display)):"Did not finish",el("span",{class:"u"},r.finished?(r.unit==="s"?"seconds":r.unit):"within 30 seconds")),
    el("div",{class:"kv"},`PP ${r.pp} · EVO ${r.evo} · Launch ${report.launch.green_rpm} RPM`),
-   el("div",{class:"note"},"Exact replay of your inputs · no optimization"),r.shift_frames_adjusted?el("div",{class:"note"},"Shift frames adjusted to this build’s clutch timing"+(r.setup.fps===30?" and the 30 FPS input grid.":".")):null,r.nitrous_frame_adjusted?el("div",{class:"note"},"Nitrous frame moved onto the 30 FPS input grid."):null,tpGraph(r),el("details",{},el("summary",{},"Actual shift & nitrous pattern"),rows),
+   el("div",{class:"note"},"Exact replay of your inputs · no optimization"),r.shift_frames_adjusted?el("div",{class:"note"},"Shift frames adjusted to this build’s clutch timing"+(r.setup.fps===30?" and the 30 FPS input grid.":".")):null,r.nitrous_frame_adjusted?el("div",{class:"note"},"Nitrous frame moved onto the 30 FPS input grid."):null,tpGraph(r),el("details",{},el("summary",{},"Actual shift pattern"),rows),
    el("div",{class:"note"},report.ignored_shift_inputs.length?"Ignored shift input frames: "+report.ignored_shift_inputs.map(f=>f-1).join(", "):"All shift inputs took effect."),
    qNitrousMissed(r)?el("div",{class:"note"},"Nitrous input did not activate nitrous."):null,
    el("details",{},el("summary",{},"Launch instructions"),el("pre",{},report.launch.actions.map(a=>`Frame ${a.input_frame}: ${a.action==="throttle_on"?"Throttle on":"Throttle off"}${a.after_green?" (on green, held until first gear)":""} (${a.rpm} RPM)`).join("\n")))));
@@ -1095,8 +1141,14 @@ const RStars=(()=>{
   function tint(){const light=document.documentElement.dataset.mode==="light";
     const c=light?getComputedStyle(document.documentElement).getPropertyValue("--text").trim():"white";
     if(c===ink||!images.empty)return;ink=c;if(!light){emptyImage=images.empty;return}
+    // pixel by pixel (2026-12-21): the "source-in" fill this did before filled the star's whole square
+    // in some Android WebViews (an x86_64 emulator's), a grey square in light mode
     const e=images.empty,cv=document.createElement("canvas");cv.width=e.naturalWidth;cv.height=e.naturalHeight;
-    const x=cv.getContext("2d");x.drawImage(e,0,0);x.globalCompositeOperation="source-in";x.fillStyle=c;x.fillRect(0,0,cv.width,cv.height);emptyImage=cv}
+    const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(e,0,0);
+    const one=document.createElement("canvas").getContext("2d",{willReadFrequently:true});one.fillStyle=c;one.fillRect(0,0,1,1);
+    const [r,g,b]=one.getImageData(0,0,1,1).data,d=x.getImageData(0,0,cv.width,cv.height),px=d.data;
+    for(let i=0;i<px.length;i+=4){px[i]=r;px[i+1]=g;px[i+2]=b}
+    x.putImageData(d,0,0);emptyImage=cv}
   const io=new IntersectionObserver(es=>{for(const e of es){const w=e.target._rs;if(!w)continue;w._visible=e.isIntersecting;
     if(w._visible){attach(w);wake()}else detach(w)}},{rootMargin:"40px"});
   function attach(w){if(w.canvas)return;const c=document.createElement("canvas");w.box.append(c);w.canvas=c;w.ctx=c.getContext("2d");
@@ -1160,11 +1212,21 @@ let FPS=store.get("fps",30)===60?60:30;$("#fpsSel").value=String(FPS);
 /* the frame rate applies to the next optimizer run and to Tweakers Paradise (whose launch is then
    picked again: a launch program may not be reachable at the other frame rate) */
 $("#fpsSel").onchange=e=>{FPS=+e.target.value;store.set("fps",FPS);if(TP.active&&TP.setup&&TP.setup.fps!==FPS){TP.setup.fps=FPS;delete TP.setup.launch;tpChanged()}};
-$("#dataSel").addEventListener("change",async e=>{const sel=e.target,mode=sel.value;sel.disabled=true;
-  try{const r=await fetch("/api/data_mode",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode})});
-    if(!r.ok){const t=await r.text();let m=t;try{m=JSON.parse(t).error||t}catch(_){}alert("Data selection not changed: "+m);sel.value=NET.status&&NET.status.data_mode||"both"}
-    else{if(NET.status)NET.status.data_mode=mode;reloadCars()}}
-  finally{sel.disabled=false}});
+/* game data stages (2026-12-21): tick any of upcoming / current / fallback; a stage that is not
+   installed is shown disabled; at least one stays ticked */
+let DATA_BUSY=false;
+function showStages(st){const sel=st.data_stages||(st.data_mode?st.data_mode.split("+"):["current","fallback"]),avail=st.data_available||{};
+  document.querySelectorAll("#dataStages label").forEach(l=>{const s=l.dataset.stage,box=l.querySelector("input"),r=avail[s];
+    box.checked=sel.includes(s);box.disabled=r===undefined;l.classList.toggle("off",r===undefined);
+    l.querySelector(".muted").textContent=r?r:"";l.style.display=(s==="upcoming"&&r===undefined&&!box.checked)?"none":""})}
+$("#dataStages").addEventListener("change",async e=>{const box=e.target;if(box.type!=="checkbox")return;
+  const boxes=[...document.querySelectorAll("#dataStages input")],stages=boxes.filter(b=>b.checked).map(b=>b.value);
+  if(!stages.length){box.checked=true;return}
+  DATA_BUSY=true;boxes.forEach(b=>b.disabled=true);
+  try{const r=await fetch("/api/data_mode",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({stages})});
+    if(!r.ok){const t=await r.text();let m=t;try{m=JSON.parse(t).error||t}catch(_){}alert("Data selection not changed: "+m);box.checked=!box.checked}
+    else{const j=await r.json();if(NET.status){NET.status.data_stages=j.data_stages;NET.status.data_mode=j.data_mode}reloadCars()}}
+  finally{DATA_BUSY=false;if(NET.status)showStages(NET.status)}});
 $("#nameSel").onchange=e=>{NAME_SCHEME=e.target.value;store.set("names",NAME_SCHEME);sortCars();renderCarList();if(S.car)selectCarNote();refreshHist();if(S.lastResult)renderResult(S.lastResult.r,S.lastResult.d)};
 function sortCars(){S.cars.sort((a,b)=>carName(a).toLowerCase().localeCompare(carName(b).toLowerCase())||a.id.localeCompare(b.id))}
 async function reloadCars(){try{const data=await api("/api/cars");S.cars=data.cars;setConditions(data.track_conditions);sortCars();$("#srv").textContent=S.cars.length+" cars";renderCarList();if(S.car)loadInfo();refreshHist()}catch(e){}}
@@ -1648,10 +1710,10 @@ async function renderResult(r,d){
     steps.sort((x,y)=>x.f-y.f);for(const s of steps)tb.append(s.row);
     grid.append(el("div",{class:"panel"},el("div",{class:"sec"},el("h2",{},"Launch",el("span",{class:"hint"},"frames before green")),
       el("div",{class:"tw"},el("table",{},el("thead",{},el("tr",{},el("th",{class:"num"},"Frame"),el("th",{},"Action"),el("th",{class:"num"},"RPM"))),tb)),
-      rep.launch_trace?el("div",{class:"note"},rep.launch_trace.needle_drop
-        ?`Needle drop: yes. This launch has no wheelspin, so the rpm falls to about ${rep.launch_trace.rpm_min_first_half_second} right after green and climbs back with the car's speed. That is expected for this launch.`
-        :`Needle drop: no. The launch has wheelspin (${rep.launch_trace.wheelspin_at_launch}), which holds the rpm up after green (lowest in the first half second: ${rep.launch_trace.rpm_min_first_half_second}). If the needle falls to idle in game, the launch rpm was off and the run will not match.`):null,
-      el("div",{class:"note"},`Frame 0 = green light, 1 frame = 1/60 s. Frames are when to press${lead?`: the game reads a press once per ${rep.fps===30?"rendered frame (every 2nd frame at 30 FPS)":"frame"} and applies it ${lead} frame later`:""}. ${L.from_idle?`The engine idles before the first throttle-on, which goes straight up from idle${L.reaches_redline?"":" without touching the redline"}; press it exactly on its frame.`:`The first throttle-on can start earlier by any multiple of ${L.limiter_period} frame${L.limiter_period>1?"s":""} (rev-limiter cycle) without changing the launch.`}`))));
+      el("div",{class:"note",title:`Frame 0 = green light, 1 frame = 1/60 s. Frames are when to press${lead?`: the game reads a press once per ${rep.fps===30?"rendered frame (every 2nd frame at 30 FPS)":"frame"} and applies it ${lead} frame later`:""}. ${L.from_idle?`The engine idles before the first throttle-on, which goes straight up from idle${L.reaches_redline?"":" without touching the redline"}; press it exactly on its frame.`:`The first throttle-on can start earlier by any multiple of ${L.limiter_period} frame${L.limiter_period>1?"s":""} (rev-limiter cycle) without changing the launch.`}`+(rep.launch_trace?(rep.launch_trace.needle_drop
+        ?` Needle drop: no wheelspin, so the rpm falls to about ${rep.launch_trace.rpm_min_first_half_second} right after green and climbs back with the car's speed.`
+        :` No needle drop: wheelspin (${rep.launch_trace.wheelspin_at_launch}) holds the rpm up after green (lowest ${rep.launch_trace.rpm_min_first_half_second}). If the needle falls to idle in game, the launch rpm was off.`):"")},
+        "Press on the frame shown (0 = green, 1/60 s each)"+(rep.launch_trace?(rep.launch_trace.needle_drop?" · needle drop expected":" · no needle drop"):"")+"."))))
   }
   if(rep.shifts){
     const rows=[...rep.shifts.map(s=>({...s,nos:false})),...(rep.nitrous?[{...rep.nitrous,nos:true}]:[])].sort((a,b)=>a.frame-b.frame||a.nos-b.nos);
@@ -1664,15 +1726,17 @@ async function renderResult(r,d){
     for(const e of rows){const nos=e.nos;
       tb.append(el("tr",{class:nos?"nos":"",title:`applied by the game on frame ${e.frame} (${e.time.toFixed(3)} s)`},el("td",{class:"num"},e.input_frame??e.frame),el("td",{class:"num"},(e.input_time??e.time).toFixed(3)),
         el("td",{},nos?`${CATLABEL.NITROUS} in ${ord(e.gear)}`:`Shift ${e.from_gear} → ${e.to_gear}`),el("td",{class:"num"},e.rpm),el("td",{class:"num"},e.kph),el("td",{class:"num"},e.mph)))}
-    const notes=[];
     const sprint=r.goal==="zero_to_60"?"60 mph":r.goal==="zero_to_100"?"100 mph":null;
-    if(sprint)notes.push(`The run ends when the car reaches ${sprint}: shifts and ${CATLABEL.NITROUS.toLowerCase()} after that cannot change the time, so they are not part of the pattern.`);
-    if(!rep.nitrous)notes.push(rep.nitrous_input_frame!=null?`${CATLABEL.NITROUS} input at frame ${rep.nitrous_input_frame} has no effect in this run.`:`No ${CATLABEL.NITROUS.toLowerCase()} used.`);
-    notes.push(lead?`Frame and time are when to press: the game reads the buttons once per frame and applies a press ${lead} frame later (hover a row for that frame). RPM and speed are what the game shows when you press. `:`RPM and speed are the values on the frame the input lands. `);
-    notes[notes.length-1]+=`${CATLABEL.NITROUS} can only fire ${rep.nitrous_gate_s} s after green.`;
-    grid.append(el("div",{class:"panel"},el("div",{class:"sec"},el("h2",{},"Shift & "+CATLABEL.NITROUS.toLowerCase()+" pattern"),
+    const nosLow=CATLABEL.NITROUS.toLowerCase();
+    // one short line; the details on hover
+    const brief=[sprint?`ends at ${sprint}`:null,
+      !rep.nitrous?(rep.nitrous_input_frame!=null?`${nosLow} at frame ${rep.nitrous_input_frame} has no effect`:`no ${nosLow}`):null].filter(Boolean);
+    const detail=(sprint?`The run ends when the car reaches ${sprint}: shifts and ${nosLow} after that cannot change the time, so they are not part of the pattern. `:"")
+      +(lead?`Frame and time are when to press: the game reads the buttons once per frame and applies a press ${lead} frame later (hover a row for that frame). RPM and speed are what the game shows when you press. `:`RPM and speed are the values on the frame the input lands. `)
+      +`${CATLABEL.NITROUS} can only fire ${rep.nitrous_gate_s} s after green.`;
+    grid.append(el("div",{class:"panel"},el("div",{class:"sec"},el("h2",{title:`Shifts and ${nosLow}, as the community counts a shift pattern. ${detail}`},"Shift pattern"),
       el("div",{class:"tw"},el("table",{},el("thead",{},el("tr",{},el("th",{class:"num"},"Frame"),el("th",{class:"num"},"Time s"),el("th",{},"Action"),el("th",{class:"num"},"RPM"),el("th",{class:"num"},"km/h"),el("th",{class:"num"},"mph"))),tb)),
-      ...notes.map(n=>el("div",{class:"note"},n)))));
+      brief.length?el("div",{class:"note",title:detail},brief.join(" · ").replace(/^./,c=>c.toUpperCase())+"."):null)));
   }
   out.append(el("div",{style:"margin-bottom:var(--gap)"},grid));
 
