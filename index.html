@@ -320,11 +320,23 @@ main>*,.panel,.sec{min-width:0}
 @media (min-width:981px){
   .cat{grid-template-columns:minmax(0,1fr) 80px 80px}
   .cat>:nth-child(4){grid-column:1/-1}
+  /* the column heads stay on one row: "Fusion slots per stage" over the names, Min and Max over
+     their selects */
+  .cathead>:first-child{display:none}
+  .cathead>:nth-child(2){grid-column:2;grid-row:1}
+  .cathead>:nth-child(3){grid-column:3;grid-row:1}
+  .cathead>:nth-child(4){grid-column:1;grid-row:1}
 }
 @media (max-width:640px){
   th,td{padding:6px 4px;font-size:12px;white-space:normal}
   .cat{grid-template-columns:minmax(0,1fr) 76px 76px}
   .cat>:nth-child(4){grid-column:1/-1}
+  /* the column heads stay on one row: "Fusion slots per stage" over the names, Min and Max over
+     their selects */
+  .cathead>:first-child{display:none}
+  .cathead>:nth-child(2){grid-column:2;grid-row:1}
+  .cathead>:nth-child(3){grid-column:3;grid-row:1}
+  .cathead>:nth-child(4){grid-column:1;grid-row:1}
   .axis{grid-template-columns:84px minmax(0,1fr) 60px 60px}
   .c2,.c3{grid-template-columns:1fr}
   .c4{grid-template-columns:1fr 1fr}
@@ -1372,7 +1384,7 @@ function renderCats(){
   for(const cat of CATS){const ci=catInfo(cat);if(!ci)continue;
     for(const fs of ci.fusion_slots){const f=fs.grades.findIndex((_,i)=>S.slot[slotKey(cat,fs.stage,i)]==="forb");
       if(f>=0)for(let j=f+1;j<fs.grades.length;j++)S.slot[slotKey(cat,fs.stage,j)]="forb"}}
-  box.append(el("div",{class:"cat small muted",style:"border:0;padding-top:0"},el("span",{},""),el("span",{},"Min"),el("span",{},"Max"),el("span",{},"Fusion slots per stage")));
+  box.append(el("div",{class:"cat cathead small muted",style:"border:0;padding-top:0"},el("span",{},""),el("span",{},"Min"),el("span",{},"Max"),el("span",{},"Fusion slots per stage")));
   for(const cat of CATS){
     const ci=catInfo(cat);if(!ci)continue;
     const r=stageRange(cat);
