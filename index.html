@@ -265,11 +265,16 @@ tr.green td{font-weight:500}
 tr.green td:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:8px;vertical-align:1px}
 .tw{overflow-x:auto}
 .buildgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-@media (max-width:640px){.buildgrid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:640px),(min-width:981px) and (max-width:1400px){.buildgrid{grid-template-columns:repeat(4,1fr)}}
 .bc{background:var(--panel2);border-radius:8px;padding:8px 10px}
 .bc .n{font-size:12px;line-height:16px;color:var(--muted)}
 .bc .s{font:500 18px/24px var(--mono)}
-.bc .f{font-size:12px;line-height:16px;color:var(--muted)}
+.bc .f{font-size:12px;line-height:16px;color:var(--muted);overflow:hidden}
+/* fused slots per stage: each stage stays whole, with a dot between two on the same line; the dot of
+   the first one of a line lies left of the box and is cut off */
+.fparts{display:flex;flex-wrap:wrap;margin-left:-10px}
+.fparts>span{position:relative;padding-left:10px;white-space:nowrap}
+.fparts>span::before{content:"·";position:absolute;left:0;width:10px;text-align:center}
 /* topline: the result headline with the community world record next to it */
 .topline{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.62fr);gap:var(--gap);margin-bottom:var(--gap);align-items:stretch}
 .topline>.panel{margin-bottom:0!important}
@@ -1283,13 +1288,14 @@ $("#refreshBtn").onclick=async()=>{
 };
 
 /* ---------------- car picker ---------------- */
-// What a car is, after its tier: EV, E.C. levels, purple stars from an E.C. level, Elite Tuner, and
-// the version that brought it (the oldest of the selected game data that lists it as new).
+// What a car is, after its tier: EV, Legends, Elite Tuner, E.C. levels, purple stars from an E.C.
+// level, and the version that brought it (the oldest of the selected game data that lists it as new).
+const isLegend=id=>id.includes("Classic_")||id==="Ford_GT40MkII_1966"; // the GT40 Mk2 #1 (…MkII1_1966) is not one
 function carTags(c){
   const tag=(t,title,cls)=>[" · ",el("span",{title,class:cls},t)],v=c.new_in||[];
-  return [c.ev?tag("EV","electric car"):null,c.max_ec?tag("EC","E.C. levels up to "+c.max_ec):null,
+  return [c.ev?tag("EV","electric car"):null,isLegend(c.id)?tag("LND","Legends car"):null,c.tuner?tag("ET","Elite Tuner car"):null,
+    c.max_ec?tag("EC","E.C. levels up to "+c.max_ec):null,
     c.super_rare_ec?tag("PS from EC","purple stars (super rare) from E.C. level "+c.super_rare_ec):null,
-    c.tuner?tag("ET","Elite Tuner car"):null,
     v.length?tag(v[v.length-1],"New in "+v[v.length-1]+(v.length>1?" (also listed by "+v.slice(0,-1).join(", ")+")":""),"newin"):null].flat();
 }
 // Lists every car matching the search (no cap), built off-DOM so the full list renders in one go.
@@ -1712,13 +1718,12 @@ async function renderResult(r,d){
       r.track_condition?el("span",{class:"badge",title:"Force modifier initial / persistent: "+r.track_condition.force_modifier.initial.toFixed(3)+" / "+r.track_condition.force_modifier.persistent.toFixed(3)+", launch rpm divisor "+r.track_condition.launch_rpm_divisor.toFixed(2)+", track power "+r.track_condition.track_power+" / "+r.track_condition.max_debuff+", "+r.track_condition.variance+" roll"},r.track_condition.id+(r.track_condition.hypermods.length?" + "+r.track_condition.hypermods.map(h=>h.id.replace("hm_","").replace("_rain","")+" "+h.level).join(", "):"")):null,
       r.fps===30?el("span",{class:"badge",title:`30 FPS: inputs on every other frame. Phase ${r.input_phase}: green is the ${r.input_phase===1?"1st":"2nd"} physics frame of its rendered frame (${r.race_type==="casual"?"casual race: always this phase":"the better of the two"})`},"30 FPS · phase "+r.input_phase):el("span",{class:"badge",title:"Legacy model: an input on every frame"},"60 FPS"),
       r.race_type?el("span",{class:"badge",title:r.race_type==="casual"?"Casual race (test run): no pre-countdown delay, input phase 1 only":"Competitive race (leaderboard, online, showdown): random pre-countdown delay, either input phase"},r.race_type):null,
-      r.certified_under_final?el("span",{class:"badge good"},"tune proven"):null),
+      r.certified_under_final?el("span",{class:"badge good",title:r.proof_status},"tune proven"):el("span",{class:"badge",title:r.proof_status},"tune best found")),
     el("div",{class:"big"},el("span",{class:"v"},fmt(r.display,3)),el("span",{class:"u"},unit==="s"?"seconds":"mph")),
     el("div",{class:"exact",title:"The exact value reached by the optimizer (the game shows it rounded to three decimals)"},"exact: "+(r.value!=null?String(unit==="s"?r.value:-r.value):"—")+(unit==="s"?" s":" mph")),
     el("div",{class:"kv"},el("div",{},el("span",{class:"muted"},"PP "),el("b",{},r.pp)),el("div",{},el("span",{class:"muted"},"EVO "),el("b",{},r.evo)),
       el("div",{class:"muted"},`solved in ${fmt(d&&d.elapsed!=null?d.elapsed:r.sec,1)} s`)),
-    el("div",{class:"note"},r.proof_status||""),
-    (r.other_input_phases||[]).length?el("div",{class:"note"},r.other_input_phases.map(o=>o.skipped?`Phase ${o.input_phase}: not run (${o.skipped})`:`Phase ${o.input_phase}: ${o.value!=null&&isFinite(o.value)?fmt(o.display,3)+(unit==="s"?" s":" mph"):"no result"}`).join(" · ")+` (this result: phase ${r.input_phase}; the game decides the phase at the start)`):null,
+    (r.other_input_phases||[]).length?el("div",{class:"note"},r.other_input_phases.map(o=>o.skipped?`Phase ${o.input_phase}: not run (${o.skipped})`:`Phase ${o.input_phase}: ${o.value!=null&&isFinite(o.value)?fmt(o.display,3)+(unit==="s"?" s":" mph"):"no result"}`).join(" · ")+"; the game sets the phase randomly"):null,
     rep.replay_ok===false?el("div",{class:"err"},"Report replay did not reproduce the delivered value."):null,
     rep.error?el("div",{class:"err"},"Report unavailable: "+rep.error):null));
   head.classList.add("headline");
@@ -1751,8 +1756,8 @@ async function renderResult(r,d){
     const ci=info&&info.categories.find(c=>c.name===cat);
     let txt="";
     if(ci){const parts=[];for(const fs of ci.fusion_slots){if(!fs.grades.length||fs.stage>s)continue;
-        const n=fs.grades.length;const p=(fz[cat]&&fz[cat][fs.stage]!==undefined)?fz[cat][fs.stage]:n;parts.push(`${stageName(fs.stage)} ${p}/${n}`)}
-      txt=parts.length?parts.join(" · "):"no fusion slots";}
+        const n=fs.grades.length;const p=(fz[cat]&&fz[cat][fs.stage]!==undefined)?fz[cat][fs.stage]:n;parts.push(el("span",{},`${stageName(fs.stage)} ${p}/${n}`))}
+      txt=parts.length?el("div",{class:"fparts"},parts):"no fusion slots";}
     bg.append(el("div",{class:"bc"},el("div",{class:"n"},CATLABEL[cat]),el("div",{class:"s"},stageName(s)),el("div",{class:"f"},txt)))}
   out.append(card("Build",bg,r.build?el("div",{class:"note"},r.build):null));
 
