@@ -367,6 +367,13 @@ main>*,.panel,.sec{min-width:0}
 @media (min-width:981px) and (max-width:1080px){.c2 .seg button{padding:0 8px}}
 [hidden]{display:none!important}
 
+/* ---- first-visit welcome ---- */
+#welcome{width:min(420px,calc(100vw - 32px));padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--text);box-shadow:var(--shadow)}
+#welcome::backdrop{background:rgba(0,0,0,.45)}
+#welcome h2{margin:0 0 12px;font-size:18px;line-height:24px;font-weight:600}
+#welcome p{margin:0 0 12px;font-size:14px;line-height:22px}
+#welcome .actions{justify-content:flex-end;margin-top:20px}
+
 /* ---- Tweakers Paradise ---- */
 .tp-layout{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1fr);gap:var(--gap);padding:0 24px 24px;align-items:start}
 .tp-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 24px}
@@ -453,7 +460,7 @@ main>*,.panel,.sec{min-width:0}
       </div>
     </details>
     <span class="themectl" title="Theme"><select id="presetSel" title="Theme" aria-label="Theme"></select><button class="btn small" id="themeBtn" title="Light / dark / auto"></button></span>
-    <a class="btn small" id="apiBtn" href="https://github.com/Nitro4CSR/MotionCSR" target="_blank" rel="noopener" title="Motion CSR on GitHub (opens in a new tab)">GitHub</a>
+    <a class="btn small" id="docsBtn" href="docs/" target="_blank" rel="noopener" title="Usage guide, results, performance, help and the HTTP API (opens in a new tab)">Documentation</a>
   </div>
 </header>
 <div class="demonote" role="note"><b>Visual demo.</b> This page does not run the optimizer and does not simulate anything in real time. It replays recorded sample runs of 8 cars with random variations, so every result is made up. <a href="https://github.com/Nitro4CSR/MotionCSR" target="_blank" rel="noopener">Motion CSR on GitHub</a></div>
@@ -463,7 +470,7 @@ main>*,.panel,.sec{min-width:0}
 <div class="panel" id="form">
   <div class="sec">
     <h2 class="carhead">Car<span class="carhead-r"><span class="seg" id="carFilter" role="group" aria-label="Cars to list"><button type="button" data-v="all" class="on">All cars</button><button type="button" data-v="new">New cars</button></span><select id="nameSel" title="Car names: short, medium (garage) or long" aria-label="Car names"><option value="short">Short names</option><option value="medium">Medium names</option><option value="long">Long names</option></select></span></h2>
-    <input type="search" id="carSearch" placeholder="Search by car, maker or tier (t4)" autocomplete="off">
+    <input type="search" id="carSearch" placeholder="Search by car, maker or tier (t4), or by tag (-EV)" title="A minus and a tag shows only the cars with that tag, before or after the name: -ET supra, supra -ET, -EC -T5" autocomplete="off">
     <div class="carlist" id="carList"></div>
     <button class="btn small" type="button" onclick="openTweakers()" style="margin-top:8px">Tweakers Paradise</button>
     <div class="note" id="carNote"></div>
@@ -565,6 +572,13 @@ main>*,.panel,.sec{min-width:0}
   <div class="panel"><div class="empty">Choose a car and constraints, then press <b>Optimize</b>.<br><span class="small">Results show the final time, the build, the tune as set in game, the launch and the shift pattern.</span></div></div>
 </div>
 </main>
+<!-- the first visit (2026-12-23): the way to the usage guide, once per browser -->
+<dialog id="welcome" aria-labelledby="welcomeT">
+  <h2 id="welcomeT">Welcome to Motion CSR</h2>
+  <p>Pick a car, press <b>Optimize</b> and copy the result into the game. The usage guide explains every feature in a few minutes.</p>
+  <p class="muted small">You can always find it under <b>Documentation</b> at the top.</p>
+  <div class="actions"><button class="btn small" type="button" id="welcomeNo">Not now</button><a class="btn primary small" id="welcomeGo" autofocus href="docs/?p=guide" target="_blank" rel="noopener">Open the usage guide</a></div>
+</dialog>
 <section id="tpPage" hidden>
  <div class="tp-bar"><button class="btn small" id="tpBack"><svg class="ico" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Optimizer</button><strong>Tweakers Paradise</strong><span class="muted">Exact replay of your own setup, no optimization</span></div>
  <div class="tp-layout"><div id="tpEditor"></div><div id="tpResult" class="panel tp-result" aria-live="polite"></div></div>
@@ -1291,24 +1305,44 @@ $("#refreshBtn").onclick=async()=>{
   poll();
 };
 
+/* ---------------- first visit ---------------- */
+{const d=$("#welcome"),done=()=>{store.set("welcomed",true);if(d.open)d.close()};
+  $("#welcomeNo").onclick=done;$("#welcomeGo").addEventListener("click",done);d.addEventListener("close",()=>store.set("welcomed",true));
+  if(!store.get("welcomed",false)&&d.showModal)d.showModal()}
+
 /* ---------------- car picker ---------------- */
 // What a car is, after its tier: EV, Legends, Elite Tuner, E.C. levels, purple stars from an E.C.
 // level, and the version that brought it (the oldest of the selected game data that lists it as new).
 const isLegend=id=>id.includes("Classic_")||id==="Ford_GT40MkII_1966"; // the GT40 Mk2 #1 (…MkII1_1966) is not one
-function carTags(c){
-  const tag=(t,title,cls)=>[" · ",el("span",{title,class:cls},t)],v=c.new_in||[];
-  return [c.ev?tag("EV","electric car"):null,isLegend(c.id)?tag("LND","Legends car"):null,c.tuner?tag("ET","Elite Tuner car"):null,
-    c.max_ec?tag("EC","E.C. levels up to "+c.max_ec):null,
-    c.super_rare_ec?tag("PS from EC","purple stars (super rare) from E.C. level "+c.super_rare_ec):null,
-    v.length?tag(v[v.length-1],"New in "+v[v.length-1]+(v.length>1?" (also listed by "+v.slice(0,-1).join(", ")+")":""),"newin"):null].flat();
+function carTagList(c){ // [text, tooltip, class]
+  const v=c.new_in||[];
+  return [c.ev?["EV","electric car"]:null,isLegend(c.id)?["LND","Legends car"]:null,c.tuner?["ET","Elite Tuner car"]:null,
+    c.max_ec?["EC","E.C. levels up to "+c.max_ec]:null,
+    c.super_rare_ec?["PS from EC","purple stars (super rare) from E.C. level "+c.super_rare_ec]:null,
+    v.length?[v[v.length-1],"New in "+v[v.length-1]+(v.length>1?" (also listed by "+v.slice(0,-1).join(", ")+")":""),"newin"]:null].filter(Boolean);
+}
+const carTags=c=>carTagList(c).flatMap(([t,title,cls])=>[" · ",el("span",{title,class:cls},t)]);
+const carTagNames=c=>["T"+c.tier,...carTagList(c).map(x=>x[0])].map(t=>t.toLowerCase());
+/* The car search: words, and tags as "-" plus the tag's name ("-ET supra", "supra -et", "-EC -T5",
+   "-PS from EC"), which a car must all have.  A "-" word that is no car's tag is an ordinary word. */
+function parseCarSearch(query){
+  const known=[...new Set(S.cars.flatMap(carTagNames))].sort((a,b)=>b.length-a.length); // "-ps from ec" before any shorter tag
+  let rest=query.toLowerCase().replace(/\s+/g," ").trim();const terms=[],tags=[];
+  while(rest){
+    const tag=rest[0]==="-"?known.find(t=>rest.startsWith(t,1)&&(rest.length===t.length+1||rest[t.length+1]===" ")):null;
+    if(tag){tags.push(tag);rest=rest.slice(tag.length+1).trimStart();continue}
+    const n=rest.indexOf(" "),w=n<0?rest:rest.slice(0,n);terms.push(w);rest=rest.slice(w.length).trimStart();
+  }
+  return {terms,tags};
 }
 // Lists every car matching the search (no cap), built off-DOM so the full list renders in one go.
 // `only`: "new" keeps the cars the selected game data lists as new.
 function fillCarList(list,query,current,onPick,only){
-  const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const {terms,tags}=parseCarSearch(query);
   const rows=document.createDocumentFragment();
   for(const c of S.cars){
     if(only==="new"&&!(c.new_in||[]).length)continue;
+    if(tags.length){const own=carTagNames(c);if(!tags.every(t=>own.includes(t)))continue}
     const nm=c.names||{};
     const hay=(carName(c)+" "+(nm.long||"")+" "+(nm.short||"")+" "+c.id+" "+(c.manufacturer||"")+" t"+c.tier).toLowerCase();
     if(!terms.every(t=>hay.includes(t)))continue;
@@ -1329,7 +1363,7 @@ $("#carSearch").addEventListener("input",renderCarList);
 // The optimizer's search + list picker as a standalone widget; `memo.carQuery` keeps the search
 // text across re-renders of the host.
 function carPicker(current,onPick,label,memo){
-  const search=el("input",{type:"search",placeholder:$("#carSearch").placeholder,autocomplete:"off","aria-label":label,value:memo.carQuery||""});
+  const search=el("input",{type:"search",placeholder:$("#carSearch").placeholder,title:$("#carSearch").title,autocomplete:"off","aria-label":label,value:memo.carQuery||""});
   const list=el("div",{class:"carlist"});
   const render=()=>{memo.carQuery=search.value;fillCarList(list,search.value,current,onPick)};
   search.addEventListener("input",render);render();
@@ -1340,7 +1374,7 @@ function carPicker(current,onPick,label,memo){
 function selectCarNote(){const c=carById(S.car);const n=$("#carNote");n.textContent="";
   if(!c){n.textContent=S.car||"";return}
   const own=S.info&&S.info.car===c.id;
-  n.append(carLabel(c.id,{stars:own?S.info.stars:c.stars,super:own?S.info.super_rare:c.super_rare}),...carTags(c).filter(x=>x!==null));
+  n.append(carLabel(c.id,{stars:own?S.info.stars:c.stars,super:own?S.info.super_rare:c.super_rare}),...carTags(c));
   if(c.incomplete)n.append(el("div",{class:"note incomplete"},"Data incomplete: "+INCOMPLETE_TIP))}
 async function selectCar(id){
   if(S.car!==id){S.car=id;S.stage={};S.slot={};}
