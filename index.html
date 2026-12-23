@@ -264,17 +264,21 @@ tr.green td{font-weight:500}
 /* the signature: frame 0, the green light, is the one lit light in the interface */
 tr.green td:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:8px;vertical-align:1px}
 .tw{overflow-x:auto}
-.buildgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-@media (max-width:640px),(min-width:981px) and (max-width:1400px){.buildgrid{grid-template-columns:repeat(4,1fr)}}
+/* seven upgrades in a row only where two stages ("S1 3/3 · S2 3/3") fit on a line of a box; else four, on phones three */
+.buildwrap{container-type:inline-size}
+.buildgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+@container (max-width:749px){.buildgrid{grid-template-columns:repeat(4,1fr)}}
+@container (max-width:429px){.buildgrid{grid-template-columns:repeat(3,1fr)}}
 .bc{background:var(--panel2);border-radius:8px;padding:8px 10px}
 .bc .n{font-size:12px;line-height:16px;color:var(--muted)}
 .bc .s{font:500 18px/24px var(--mono)}
 .bc .f{font-size:12px;line-height:16px;color:var(--muted);overflow:hidden}
 /* fused slots per stage: each stage stays whole, with a dot between two on the same line; the dot of
    the first one of a line lies left of the box and is cut off */
-.fparts{display:flex;flex-wrap:wrap;margin-left:-10px}
-.fparts>span{position:relative;padding-left:10px;white-space:nowrap}
-.fparts>span::before{content:"·";position:absolute;left:0;width:10px;text-align:center}
+.fparts{display:flex;flex-wrap:wrap;margin-left:-8px;font-variant-numeric:tabular-nums}
+.fparts>span{position:relative;padding-left:8px;white-space:nowrap}
+.fparts>span::before{content:"·";position:absolute;left:0;width:8px;text-align:center}
+.buildgrid .bc{padding:8px}
 /* topline: the result headline with the community world record next to it */
 .topline{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.62fr);gap:var(--gap);margin-bottom:var(--gap);align-items:stretch}
 .topline>.panel{margin-bottom:0!important}
@@ -1418,8 +1422,9 @@ function cycleSlot(cat,stage,i){
 /* one bound of an upgrade's stage interval; the other one gives way */
 function setStage(cat,which,v){
   const cur=stageRange(cat);let mn=cur.min,mx=cur.max;if(which==="min"){mn=v;if(mx<mn)mx=mn}else{mx=v;if(mn>mx)mn=mx}S.stage[cat]={min:mn,max:mx};
-  // a required fusion above the new max cannot be honoured
-  for(const k of Object.keys(S.slot)){const[c,st]=k.split("|");if(c===cat&&+st>mx&&S.slot[k]==="req")delete S.slot[k]}
+  // a slot that must be fused forces its stage: above the new minimum the stage is optional, so its
+  // fused slots go back to optimizer decides (2026-12-23; before, only those above the maximum did)
+  for(const k of Object.keys(S.slot)){const[c,st]=k.split("|");if(c===cat&&+st>mn&&S.slot[k]==="req")delete S.slot[k]}
 }
 
 /* all upgrades at once: one interval for every upgrade, each within the stages its car has */
@@ -1759,7 +1764,7 @@ async function renderResult(r,d){
         const n=fs.grades.length;const p=(fz[cat]&&fz[cat][fs.stage]!==undefined)?fz[cat][fs.stage]:n;parts.push(el("span",{},`${stageName(fs.stage)} ${p}/${n}`))}
       txt=parts.length?el("div",{class:"fparts"},parts):"no fusion slots";}
     bg.append(el("div",{class:"bc"},el("div",{class:"n"},CATLABEL[cat]),el("div",{class:"s"},stageName(s)),el("div",{class:"f"},txt)))}
-  out.append(card("Build",bg,r.build?el("div",{class:"note"},r.build):null));
+  out.append(card("Build",el("div",{class:"buildwrap"},bg),r.build?el("div",{class:"note"},r.build):null));
 
   /* tune */
   const t=rep.tune;
