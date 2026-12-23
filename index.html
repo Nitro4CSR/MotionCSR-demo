@@ -95,6 +95,8 @@ header .sp{flex:1}
 .scopechip a{color:inherit}
 header select{height:32px;padding:0 28px 0 10px;font-size:13px}
 .carhead{justify-content:space-between;align-items:center!important}
+.carhead-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.carhead .seg button{height:22px;padding:0 10px;font-size:12px;font-weight:400}
 .carhead select{width:auto;height:28px;font-size:12px;font-weight:400;padding:0 24px 0 8px;background-position:calc(100% - 12px) 12px,calc(100% - 8px) 12px}
 #runState{font-family:var(--mono);font-variant-numeric:tabular-nums;min-width:4ch}
 #srv{font-family:var(--mono);font-size:12px;font-weight:400}
@@ -150,6 +152,7 @@ input[type=checkbox]{width:16px;height:16px;margin:0}
 .seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
 .seg button{border:0;background:transparent;height:26px;padding:0 12px;border-radius:6px;cursor:pointer;color:var(--muted);
   transition:background-color .15s var(--ease),color .15s var(--ease),box-shadow .15s var(--ease)}
+.seg button{white-space:nowrap}
 .seg button:hover{color:var(--text)}
 .seg button.on{background:var(--on);color:var(--text);box-shadow:var(--on-edge)}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
@@ -184,6 +187,7 @@ a.btn{text-decoration:none;color:inherit}
 .exact{font-family:var(--mono);font-size:12px;line-height:16px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
 .refreshbtn.busy{opacity:.7;pointer-events:none}
 .carlist .t{font:12px/16px var(--mono);color:var(--muted);margin-left:auto;white-space:nowrap}
+.newin{color:var(--accent)} /* the version that brought a new car */
 
 /* ---- upgrades, fusion slots ---- */
 .cat{display:grid;grid-template-columns:96px 80px 80px 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -216,7 +220,9 @@ a.btn{text-decoration:none;color:inherit}
 .legend>span{display:inline-flex;align-items:center;gap:6px}
 .legend .slot{pointer-events:none;cursor:default}
 .legend .swatch{isolation:isolate;display:inline-flex}
-.legend .btn{margin-left:auto}
+#resetUp{margin-left:auto;align-self:center;height:28px}
+.axis.stageall{grid-template-columns:96px minmax(0,1fr) 80px 80px;padding:0 0 12px}
+.stageall select{padding:0 24px 0 10px;background-position:calc(100% - 12px) 14px,calc(100% - 8px) 14px}
 .allslots{margin-bottom:12px}.allslots .seg button{font-size:12px}
 
 /* ---- ranges ---- */
@@ -338,10 +344,18 @@ main>*,.panel,.sec{min-width:0}
   .cathead>:nth-child(3){grid-column:3;grid-row:1}
   .cathead>:nth-child(4){grid-column:1;grid-row:1}
   .axis{grid-template-columns:84px minmax(0,1fr) 60px 60px}
+  .allslots{flex-wrap:wrap}
   .c2,.c3{grid-template-columns:1fr}
   .c4{grid-template-columns:1fr 1fr}
   .big .v{font-size:40px}
 }
+/* a narrow setup column (phones, small two-column windows): the slider for all upgrades gets a line of its own */
+@media (max-width:640px),(min-width:981px) and (max-width:1280px){
+  .axis.stageall{grid-template-columns:minmax(0,1fr) 80px 80px}
+  .axis.stageall .dual{grid-column:1/-1;grid-row:2;margin:0 2px}
+}
+@media (max-width:640px){.axis.stageall{grid-template-columns:minmax(0,1fr) 76px 76px}}
+@media (min-width:981px) and (max-width:1080px){.c2 .seg button{padding:0 8px}}
 [hidden]{display:none!important}
 
 /* ---- Tweakers Paradise ---- */
@@ -439,7 +453,7 @@ main>*,.panel,.sec{min-width:0}
 <!-- ============================== constraints ============================== -->
 <div class="panel" id="form">
   <div class="sec">
-    <h2 class="carhead">Car<select id="nameSel" title="Car names: short, medium (garage) or long" aria-label="Car names"><option value="short">Short names</option><option value="medium">Medium names</option><option value="long">Long names</option></select></h2>
+    <h2 class="carhead">Car<span class="carhead-r"><span class="seg" id="carFilter" role="group" aria-label="Cars to list"><button type="button" data-v="all" class="on">All cars</button><button type="button" data-v="new">New cars</button></span><select id="nameSel" title="Car names: short, medium (garage) or long" aria-label="Car names"><option value="short">Short names</option><option value="medium">Medium names</option><option value="long">Long names</option></select></span></h2>
     <input type="search" id="carSearch" placeholder="Search by car, maker or tier (t4)" autocomplete="off">
     <div class="carlist" id="carList"></div>
     <button class="btn small" type="button" onclick="openTweakers()" style="margin-top:8px">Tweakers Paradise</button>
@@ -471,7 +485,12 @@ main>*,.panel,.sec{min-width:0}
   </div>
 
   <div class="sec">
-    <h2>Upgrades &amp; fusions <span class="hint muted">min / max stage, click a slot to cycle</span></h2>
+    <h2>Upgrades &amp; fusions<button class="btn small" id="resetUp" type="button" title="Every upgrade back to its full stage range, every fusion slot to optimizer decides">Reset</button></h2>
+    <div class="axis stageall" id="allStages">
+      <div class="nm">All upgrades<small id="saNote"></small></div>
+      <div class="dual"><div class="track"></div><div class="fill" id="saFill"></div>
+        <input type="range" id="saLo" min="0" max="6" step="1" value="0" aria-label="Lowest stage of all upgrades" disabled><input type="range" id="saHi" min="0" max="6" step="1" value="6" aria-label="Highest stage of all upgrades" disabled></div>
+      <select id="saMin" aria-label="Lowest stage of all upgrades" disabled></select><select id="saMax" aria-label="Highest stage of all upgrades" disabled></select></div>
     <div class="inline small muted allslots">All fusion slots:
       <span class="seg" id="allSlots" title="Set every fusion slot of every upgrade at once">
         <button data-v="">Optimizer decides</button><button data-v="forb">Locked</button><button data-v="req">Fused</button></span></div>
@@ -480,18 +499,16 @@ main>*,.panel,.sec{min-width:0}
       <span><span class="swatch"><span class="slot" data-g="1"></span></span> optimizer decides</span>
       <span><span class="swatch"><span class="slot forb" data-g="1"></span></span> locked (no fusion)</span>
       <span><span class="swatch"><span class="slot req" data-g="1" style="--gy:0px"></span></span> must be fused</span>
-      <span>fusion grade: 1 green (white outline), 2 blue, 3 pink</span>
-      <button class="btn small" id="resetUp">Reset</button>
     </div>
   </div>
 
   <div class="sec">
-    <h2>Tune search range <span class="hint muted">in-game slider units</span></h2>
+    <h2>Tune search range</h2>
     <div id="axes"></div>
   </div>
 
   <div class="sec" id="weatherSec" title="Track condition (CSR2 6.8.0, unchanged in 6.9; not active in game yet): rain removes a fraction of the net force (more in the first 2 s) and makes the launch spin more. Hypermods cancel the penalty up to zero. The random 2 s variance is taken as its best, middle or worst roll. See TRACK_CONDITIONS.md.">
-    <h2>Track condition <span class="hint muted">6.8.0 weather · dry by default · world records are dry runs</span></h2>
+    <h2>Track condition <span class="hint muted">Hypermods</span></h2>
     <div class="tc-cond">
       <select id="tcKind" aria-label="Track condition"><option value="">Dry</option></select>
       <label class="inline small">Intensity <input type="number" class="tc-num" id="tcLevel" min="1" max="1" step="1" value="1" aria-label="Track condition intensity" disabled></label>
@@ -504,7 +521,7 @@ main>*,.panel,.sec{min-width:0}
   </div>
 
   <div class="sec">
-    <h2>Rating limits <span class="hint muted">optional</span></h2>
+    <h2>Rating limits</h2>
     <div class="row c4">
       <div><label for="ppMin">PP min</label><input type="number" id="ppMin" min="0"></div>
       <div><label for="ppMax">PP max</label><input type="number" id="ppMax" min="0"></div>
@@ -1094,7 +1111,7 @@ async function tpRun(){
 function qNitrousMissed(r){return r.setup.nitrous_frame!=null&&!r.report.nitrous}
 
 /* ---------------- state ---------------- */
-const S={cars:[],car:null,info:null,ecWant:0,acq:"gacha",rest:"restored",race:"casual",
+const S={cars:[],newVersions:[],car:null,info:null,ecWant:0,acq:"gacha",rest:"restored",race:"casual",
   stage:{}, // CAT -> {min,max}
   slot:{},  // "CAT|stage|slot" -> "req"|"forb"
   tune:{final_drive:[2,5],nitrous:[0,1],tyre_pressure:[0,1]},
@@ -1227,10 +1244,10 @@ $("#fpsSel").onchange=e=>{FPS=+e.target.value;store.set("fps",FPS);if(TP.active&
 /* game data stages (2026-12-21): tick any of upcoming / current / fallback; a stage that is not
    installed is shown disabled; at least one stays ticked */
 let DATA_BUSY=false;
-function showStages(st){const sel=st.data_stages||(st.data_mode?st.data_mode.split("+"):["current","fallback"]),avail=st.data_available||{};
+function showStages(st){const sel=st.data_stages||(st.data_mode?st.data_mode.split("+"):["current","fallback"]),avail=st.data_available||{},names=st.data_labels||{};
   document.querySelectorAll("#dataStages label").forEach(l=>{const s=l.dataset.stage,box=l.querySelector("input"),r=avail[s];
     box.checked=sel.includes(s);box.disabled=r===undefined;l.classList.toggle("off",r===undefined);
-    l.querySelector(".muted").textContent=r?r:"";l.style.display=(s==="upcoming"&&r===undefined&&!box.checked)?"none":""})}
+    l.querySelector(".muted").textContent=names[s]||r||"";l.style.display=(s==="upcoming"&&r===undefined&&!box.checked)?"none":""})}
 $("#dataStages").addEventListener("change",async e=>{const box=e.target;if(box.type!=="checkbox")return;
   const boxes=[...document.querySelectorAll("#dataStages input")],stages=boxes.filter(b=>b.checked).map(b=>b.value);
   if(!stages.length){box.checked=true;return}
@@ -1241,7 +1258,7 @@ $("#dataStages").addEventListener("change",async e=>{const box=e.target;if(box.t
   finally{DATA_BUSY=false;if(NET.status)showStages(NET.status)}});
 $("#nameSel").onchange=e=>{NAME_SCHEME=e.target.value;store.set("names",NAME_SCHEME);sortCars();renderCarList();if(S.car)selectCarNote();refreshHist();if(S.lastResult)renderResult(S.lastResult.r,S.lastResult.d)};
 function sortCars(){S.cars.sort((a,b)=>carName(a).toLowerCase().localeCompare(carName(b).toLowerCase())||a.id.localeCompare(b.id))}
-async function reloadCars(){try{const data=await api("/api/cars");S.cars=data.cars;setConditions(data.track_conditions);sortCars();$("#srv").textContent=S.cars.length+" cars";renderCarList();if(S.car)loadInfo();refreshHist()}catch(e){}}
+async function reloadCars(){try{const data=await api("/api/cars");S.cars=data.cars;setNewVersions(data.new_cars_versions);setConditions(data.track_conditions);sortCars();$("#srv").textContent=S.cars.length+" cars";renderCarList();if(S.car)loadInfo();refreshHist()}catch(e){}}
 
 /* ---------------- game data refresh ---------------- */
 function setRefreshing(on){const b=$("#refreshBtn");b.classList.toggle("busy",!!on);b.replaceChildren(ico("refresh"),on?"Updating…":"Update")}
@@ -1266,22 +1283,38 @@ $("#refreshBtn").onclick=async()=>{
 };
 
 /* ---------------- car picker ---------------- */
+// What a car is, after its tier: EV, E.C. levels, purple stars from an E.C. level, Elite Tuner, and
+// the version that brought it (the oldest of the selected game data that lists it as new).
+function carTags(c){
+  const tag=(t,title,cls)=>[" · ",el("span",{title,class:cls},t)],v=c.new_in||[];
+  return [c.ev?tag("EV","electric car"):null,c.max_ec?tag("EC","E.C. levels up to "+c.max_ec):null,
+    c.super_rare_ec?tag("PS from EC","purple stars (super rare) from E.C. level "+c.super_rare_ec):null,
+    c.tuner?tag("ET","Elite Tuner car"):null,
+    v.length?tag(v[v.length-1],"New in "+v[v.length-1]+(v.length>1?" (also listed by "+v.slice(0,-1).join(", ")+")":""),"newin"):null].flat();
+}
 // Lists every car matching the search (no cap), built off-DOM so the full list renders in one go.
-function fillCarList(list,query,current,onPick){
+// `only`: "new" keeps the cars the selected game data lists as new.
+function fillCarList(list,query,current,onPick,only){
   const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const rows=document.createDocumentFragment();
   for(const c of S.cars){
+    if(only==="new"&&!(c.new_in||[]).length)continue;
     const nm=c.names||{};
     const hay=(carName(c)+" "+(nm.long||"")+" "+(nm.short||"")+" "+c.id+" "+(c.manufacturer||"")+" t"+c.tier).toLowerCase();
     if(!terms.every(t=>hay.includes(t)))continue;
     rows.append(el("div",{class:c.id===current?"on":"",onclick:()=>onPick(c.id),title:c.id},carName(c),starsEl(c.stars,c.super_rare),
-      el("span",{class:"t",title:c.super_rare_ec?"becomes super rare at E.C. level "+c.super_rare_ec:null},"T"+c.tier+" · "+c.pp+" PP"+(c.max_ec?" · EC "+c.max_ec:"")+(c.super_rare_ec?" · SR from EC "+c.super_rare_ec:"")+(c.ev?" · EV":""),
-      c.incomplete?el("span",{class:"incomplete",title:INCOMPLETE_TIP}," · data incomplete"):null)));
+      el("span",{class:"t"},"T"+c.tier,carTags(c),c.incomplete?el("span",{class:"incomplete",title:INCOMPLETE_TIP}," · data incomplete"):null)));
   }
-  if(!rows.childNodes.length)rows.append(el("div",{class:"muted"},"No match"));
+  if(!rows.childNodes.length)rows.append(el("div",{class:"muted"},only!=="new"||S.cars.some(c=>(c.new_in||[]).length)?"No match":
+    S.newVersions.length?"The selected game data lists no new cars":"The new-cars list is not downloaded yet: press Update"));
   list.textContent="";list.append(rows);
 }
-function renderCarList(){fillCarList($("#carList"),$("#carSearch").value,S.car,selectCar)}
+let CAR_FILTER=store.get("car_filter","all")==="new"?"new":"all";
+function renderCarList(){fillCarList($("#carList"),$("#carSearch").value,S.car,selectCar,CAR_FILTER)}
+document.querySelectorAll("#carFilter button").forEach(b=>{b.classList.toggle("on",b.dataset.v===CAR_FILTER);
+  b.onclick=()=>{CAR_FILTER=b.dataset.v;store.set("car_filter",CAR_FILTER);segSet("#carFilter",CAR_FILTER);renderCarList();$("#carList").scrollTop=0}});
+function setNewVersions(v){S.newVersions=v||[];
+  $("#carFilter").title="New cars: the cars the game lists as new in the selected game data"+(S.newVersions.length?" ("+S.newVersions.join(", ")+")":"")}
 $("#carSearch").addEventListener("input",renderCarList);
 // The optimizer's search + list picker as a standalone widget; `memo.carQuery` keeps the search
 // text across re-renders of the host.
@@ -1297,8 +1330,7 @@ function carPicker(current,onPick,label,memo){
 function selectCarNote(){const c=carById(S.car);const n=$("#carNote");n.textContent="";
   if(!c){n.textContent=S.car||"";return}
   const own=S.info&&S.info.car===c.id;
-  n.append(carLabel(c.id,{stars:own?S.info.stars:c.stars,super:own?S.info.super_rare:c.super_rare})," — stock "+c.pp+" PP, "+c.bhp+" bhp"+(c.ev?" · EV":""),
-    c.super_rare_ec?" · super rare from E.C. level "+c.super_rare_ec:"");
+  n.append(carLabel(c.id,{stars:own?S.info.stars:c.stars,super:own?S.info.super_rare:c.super_rare}),...carTags(c).filter(x=>x!==null));
   if(c.incomplete)n.append(el("div",{class:"note incomplete"},"Data incomplete: "+INCOMPLETE_TIP))}
 async function selectCar(id){
   if(S.car!==id){S.car=id;S.stage={};S.slot={};}
@@ -1317,7 +1349,7 @@ async function loadInfo(){
   try{
     S.info=await api("/api/car-info",{car:S.car,ec_level:ec,acquisition:S.acq,restoration:S.rest});
   }catch(e){
-    S.info=null;$("#cats").textContent="";$("#formErr").append(el("div",{class:"err"},e.message));$("#runBtn").disabled=true;return;
+    S.info=null;$("#cats").textContent="";syncAllStages();$("#formErr").append(el("div",{class:"err"},e.message));$("#runBtn").disabled=true;return;
   }
   const opts=S.info.restoration_options||["restored"];
   $("#restWrap").style.display=opts.length>1?"":"none";
@@ -1377,8 +1409,44 @@ function cycleSlot(cat,stage,i){
   renderCats();renderAxes();
 }
 
+/* one bound of an upgrade's stage interval; the other one gives way */
+function setStage(cat,which,v){
+  const cur=stageRange(cat);let mn=cur.min,mx=cur.max;if(which==="min"){mn=v;if(mx<mn)mx=mn}else{mx=v;if(mn>mx)mn=mx}S.stage[cat]={min:mn,max:mx};
+  // a required fusion above the new max cannot be honoured
+  for(const k of Object.keys(S.slot)){const[c,st]=k.split("|");if(c===cat&&+st>mx&&S.slot[k]==="req")delete S.slot[k]}
+}
+
+/* all upgrades at once: one interval for every upgrade, each within the stages its car has */
+const stageCats=()=>S.info?CATS.filter(c=>{const ci=catInfo(c);return ci&&ci.stages.length}):[];
+const nearStage=(st,v)=>st.filter(x=>x<=v).pop()??st[0];
+function setAllStages(which,v){for(const cat of stageCats())setStage(cat,which,nearStage(catInfo(cat).stages,v));renderCats();renderAxes()}
+function syncAllStages(){
+  const cats=stageCats(),ctl=["#saLo","#saHi","#saMin","#saMax"].map($);
+  if(!cats.length){ctl.forEach(x=>x.disabled=true);$("#saNote").textContent="";return}
+  const r=cats.map(stageRange),lo=Math.min(...r.map(x=>x.lo)),hi=Math.max(...r.map(x=>x.hi)),all=[];for(let v=lo;v<=hi;v++)all.push(v);
+  // the stage that gives every upgrade its present bound; none: they differ
+  const same=k=>all.filter(v=>r.every(x=>nearStage(x.st,v)===x[k]));
+  const mins=same("min"),maxs=same("max"),mn=mins.length?mins[0]:null,mx=maxs.length?maxs[maxs.length-1]:null;
+  const l=mn??Math.min(...r.map(x=>x.min)),h=mx??Math.max(...r.map(x=>x.max)),pos=v=>hi>lo?(v-lo)/(hi-lo)*100:0;
+  const[a,b,sa,sb]=ctl;
+  for(const x of[a,b]){x.min=lo;x.max=hi;x.disabled=hi<=lo}
+  a.value=l;b.value=h;a.style.zIndex=l>=h&&l>(lo+hi)/2?1:""; // both at the top: the lower one can be grabbed
+  a.setAttribute("aria-valuetext",stageName(l));b.setAttribute("aria-valuetext",stageName(h));
+  $("#saFill").style.left=pos(l)+"%";$("#saFill").style.width=(pos(h)-pos(l))+"%";
+  for(const[x,v]of[[sa,mn],[sb,mx]]){x.replaceChildren(...(v===null?[el("option",{value:"",selected:true,disabled:true},"–")]:[]),...all.map(s=>el("option",{value:s,selected:s===v},stageName(s))));x.disabled=hi<=lo}
+  $("#saNote").textContent=mn===null||mx===null?"set individually":"";
+}
+/* a drag starts from the state at its first move, so passing over a stage on the way loses nothing */
+let SA_DRAG=null;
+for(const[id,which]of[["#saLo","min"],["#saHi","max"]]){
+  $(id).addEventListener("input",e=>{const v=+e.target.value;if(!SA_DRAG)SA_DRAG={stage:Object.assign({},S.stage),slot:Object.assign({},S.slot)};
+    S.stage=Object.assign({},SA_DRAG.stage);S.slot=Object.assign({},SA_DRAG.slot);setAllStages(which,v)});
+  $(id).addEventListener("change",()=>{SA_DRAG=null})}
+$("#saMin").onchange=e=>setAllStages("min",+e.target.value);
+$("#saMax").onchange=e=>setAllStages("max",+e.target.value);
+
 function renderCats(){
-  const box=$("#cats");box.textContent="";
+  const box=$("#cats");box.textContent="";syncAllStages();
   if(!S.info)return;
   // a lock locks every later slot of its upgrade (also for slot states saved by earlier versions)
   for(const cat of CATS){const ci=catInfo(cat);if(!ci)continue;
@@ -1388,10 +1456,7 @@ function renderCats(){
   for(const cat of CATS){
     const ci=catInfo(cat);if(!ci)continue;
     const r=stageRange(cat);
-    const mk=(which)=>{const s=el("select",{onchange:e=>{const v=+e.target.value;const cur=stageRange(cat);let mn=cur.min,mx=cur.max;if(which==="min"){mn=v;if(mx<mn)mx=mn}else{mx=v;if(mn>mx)mn=mx}S.stage[cat]={min:mn,max:mx};
-        // a required fusion above the new max cannot be honoured
-        for(const k of Object.keys(S.slot)){const[c,st]=k.split("|");if(c===cat&&+st>mx&&S.slot[k]==="req")delete S.slot[k]}
-        renderCats();renderAxes()}});
+    const mk=(which)=>{const s=el("select",{onchange:e=>{const v=+e.target.value;setStage(cat,which,v);renderCats();renderAxes()}});
       for(const v of r.st)s.append(el("option",{value:v,selected:(which==="min"?r.min:r.max)===v},stageName(v)));
       if(r.st.length<2)s.disabled=true;return s};
     const slots=el("div",{class:"slots"});
@@ -1429,9 +1494,9 @@ function axisUnlock(ax){
   if(!S.info.tuning_allowed)return {ok:false,why:"no tuning (unrestored)"};
   if(t.unlock_category===null||t.unlock_stage===null)return {ok:true,why:""};
   const cat=t.unlock_category;const r=stageRange(cat);
-  const need=`${CATLABEL[cat]} ${stageName(t.unlock_stage)}`;
+  const need=`${({Nitrous:"Nos",Transmission:"Trans"})[CATLABEL[cat]]||CATLABEL[cat]} ${stageName(t.unlock_stage)}`;
   if(r.max<t.unlock_stage)return {ok:false,why:"locked: needs "+need};
-  return {ok:true,why:"unlocks at "+need};
+  return {ok:true,why:need+"+"};
 }
 function nosText(v){const p=Math.round((v-0.5)*100);return (p>=0?"+":"")+p+"% / "+(p>=0?"−":"+")+Math.abs(p)+"%"}
 function tyreText(v){const a=Math.round(v*100);return `${a}/${100-a}`}
@@ -1821,7 +1886,7 @@ function snapshot(){return {car:S.car,goal:$("#goal").value,acq:S.acq,rest:S.res
   if(restored&&restored.form)store.set("form",restored.form);
   let data;
   try{data=await api("/api/cars")}catch(e){$("#out").textContent="";$("#out").append(card("Server error",el("div",{class:"err"},e.message)));return}
-  S.cars=data.cars;sortCars();$("#srv").textContent=S.cars.length+" cars";setConditions(data.track_conditions);
+  S.cars=data.cars;setNewVersions(data.new_cars_versions);sortCars();$("#srv").textContent=S.cars.length+" cars";setConditions(data.track_conditions);
   for(const g of data.goals)$("#goal").append(el("option",{value:g.key},GOALLABEL[g.key]||g.key));
   const f=store.get("form",null);
   S.ecWant=+store.get("ec_want",f?+f.ec||0:0)||0;
